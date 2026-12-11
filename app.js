@@ -2,7 +2,20 @@
 const songs=[{title:'Morning Raag',artist:'Sargam Studio',tag:'Hot',count:'1.2k',badge:'Points'},{title:'Acoustic Feel',artist:'Sargam Studio',tag:'Hot',count:'850',badge:'Points'},{title:'Easy Melody',artist:'Sargam Studio',tag:'Hot',count:'620',badge:'Points'},{title:'Sunrise Harmony',artist:'Sargam Studio',tag:'Official',count:'430',badge:'Points'},{title:'Original Vocal Practice',artist:'Sargam Studio',tag:'Original Songs',count:'120',badge:'Original'}];
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];let selected=songs[0],recorder=null,chunks=[],audioUrl=null,latestRecordingBlob=null,started=0,tick=null,authMode='login',authMethod='email',supabaseClient=null,currentUser=null,otpPending=false;
 const authRedirectUrl=()=>'https://sargamstudio.github.io/Sargam-studio/';
-function toast(t){const el=$('#toast');if(!el)return;el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+function toast(t,type='auto'){
+ const el=$('#toast');if(!el)return;
+ const message=String(t??'Something went wrong.');
+ const isError=type==='error'||(type==='auto'&&/error|failed|could not|cannot|not found|expired|denied|allow microphone|unsupported|limit|invalid|check your|try again/i.test(message));
+ el.textContent=message;el.classList.toggle('toast-error',isError);el.classList.toggle('toast-success',!isError);
+ el.setAttribute('role',isError?'alert':'status');el.setAttribute('aria-live',isError?'assertive':'polite');el.classList.add('show');
+ clearTimeout(window.__sargamToastTimer);
+ if(!isError)window.__sargamToastTimer=setTimeout(()=>el.classList.remove('show'),4200);
+}
+function showAppError(context,error){
+ const detail=String(error?.message||error||'Unknown error').replace(/\s+/g,' ').trim();
+ console.error('[Sargam Studio]',context,error);
+ toast(context+': '+detail,'error');
+}
 function readSavedLanguages(){try{const value=JSON.parse(localStorage.getItem('sargamLanguages')||'null');return Array.isArray(value)?value:[]}catch{return []}}
 /* Full-screen first launch language chooser and interface translations */
 const languageScreen=$('#languageScreen');
@@ -223,7 +236,7 @@ async function handlePartySignal(payload){
    if(pc?.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
    else{const queue=partyIceQueue.get(payload.from)||[];queue.push(payload.candidate);partyIceQueue.set(payload.from,queue)}
   }
- }catch(e){console.warn('Party signaling failed',e);const status=$('#partyLiveStatus');if(status)status.textContent='Could not connect one singer. Check your network and try again.'}
+ }catch(e){const status=$('#partyLiveStatus');if(status)status.textContent='Could not connect one singer: '+(e.message||'network issue');showAppError('Party audio connection failed',e)}
 }
 async function openPartyLive(roomId,roomCode,roomName){
  if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to use live mic.');return}
@@ -246,10 +259,10 @@ async function openPartyLive(roomId,roomCode,roomName){
    if(status==='SUBSCRIBED'){
     try{await partyChannel.track({user_id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer',joined_at:new Date().toISOString()});$('#partyLiveStatus').textContent='Live mic is ready. Invite friends with code '+roomCode;syncPartyPeers()}
     catch(e){console.warn(e);$('#partyLiveStatus').textContent='Could not publish your live presence.'}
-   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){const s=$('#partyLiveStatus');if(s)s.textContent='Live connection failed: '+(channelError?.message||status)+'. Check room membership and internet, then leave and rejoin.'}
+   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){const detail=channelError?.message||status;const s=$('#partyLiveStatus');if(s)s.textContent='Party connection failed: '+detail;showAppError('Party room connection failed',detail);if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}}
   });
   $('#partyLivePanel').scrollIntoView({behavior:'smooth',block:'center'});
- }catch(e){if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}activeParty=null;$('#partyLivePanel').hidden=true;toast(e.name==='NotAllowedError'?'Allow microphone permission to sing live.':(e.message||'Could not start live microphone.'))}
+ }catch(e){if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}if(partyChannel){try{await supabaseClient.removeChannel(partyChannel)}catch(cleanupError){console.warn(cleanupError)}partyChannel=null}activeParty=null;$('#partyLivePanel').hidden=true;showAppError('Could not enter party room',e.name==='NotAllowedError'?'Microphone permission was denied. Allow microphone access in browser site settings and retry.':e)}
 }
 async function leavePartyLive(){
  if(partyChannel){try{await partyChannel.untrack();await supabaseClient.removeChannel(partyChannel)}catch(e){console.warn(e)}partyChannel=null}
@@ -285,16 +298,16 @@ async function refreshPartyRooms(){
    const code=document.createElement('div');code.className='party-room-code';code.textContent='ROOM CODE  '+room.room_code;
    const actions=document.createElement('div');actions.className='party-room-actions';
    const action=document.createElement('button');action.className=joined?'secondary':'primary';action.textContent=joined?'Leave room':'Join room';
-   action.addEventListener('click',async()=>{action.disabled=true;try{if(joined){const {error}=await supabaseClient.from('party_room_members').delete().eq('room_id',room.id).eq('user_id',currentUser.id);if(error)throw error;toast('You left the room.')}else{const {error}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(error)throw error;toast('You joined '+room.room_name+'.')}refreshPartyRooms()}catch(e){toast(e.message||'Could not update room membership.');action.disabled=false}});
+   action.addEventListener('click',async()=>{action.disabled=true;try{if(joined){const {error}=await supabaseClient.from('party_room_members').delete().eq('room_id',room.id).eq('user_id',currentUser.id);if(error)throw error;toast('You left the room.')}else{const {error}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(error)throw error;toast('You joined '+room.room_name+'.')}refreshPartyRooms()}catch(e){showAppError('Could not update room membership',e);action.disabled=false}});
    actions.append(action);
    if(joined){const live=document.createElement('button');live.className='primary';live.textContent='🎙 Enter Live Mic';live.addEventListener('click',()=>openPartyLive(room.id,room.room_code,room.room_name));actions.append(live)}
    if(room.host_id===currentUser.id){const close=document.createElement('button');close.className='text-btn';close.textContent='Close room';close.addEventListener('click',async()=>{const {error}=await supabaseClient.from('party_rooms').update({status:'closed'}).eq('id',room.id).eq('host_id',currentUser.id);if(error){toast(error.message);return}toast('Party room closed.');refreshPartyRooms()});actions.append(close)}
    card.append(top,code,actions);host.append(card);
   });
- }catch(e){host.innerHTML='<div class="empty-card"><b>Could not load rooms</b><p>'+String(e.message||e)+'</p></div>'}
+ }catch(e){host.innerHTML='';const card=document.createElement('div');card.className='empty-card app-error-card';const title=document.createElement('b');title.textContent='Could not load party rooms';const detail=document.createElement('p');detail.textContent=String(e.message||e);const retry=document.createElement('button');retry.className='secondary';retry.textContent='Try again';retry.addEventListener('click',refreshPartyRooms);card.append(title,detail,retry);host.append(card);showAppError('Party rooms could not load',e)}
 }
-$('#createPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to create a party.');return}const roomName=(prompt('Enter your party room name:','Sargam Party')||'').trim().slice(0,50);if(!roomName)return;try{const {data:room,error}=await supabaseClient.from('party_rooms').insert({host_id:currentUser.id,room_name:roomName}).select('id,room_code').single();if(error)throw error;const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'host'});if(joinError)throw joinError;await refreshPartyRooms();alert('Your party is ready! Share this room code: '+room.room_code);toast('Party room created.');openPartyLive(room.id,room.room_code,roomName)}catch(e){toast('Could not create party: '+(e.message||e))}});
-$('#joinPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to join a party.');return}const code=(prompt('Enter the 6-character room code:')||'').trim().toUpperCase();if(!code)return;try{const {data:room,error}=await supabaseClient.from('party_rooms').select('id,room_name').eq('room_code',code).eq('status','open').maybeSingle();if(error)throw error;if(!room)throw new Error('Room not found. Check the code and try again.');const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(joinError&&joinError.code!=='23505')throw joinError;toast('Joined '+room.room_name+'.');refreshPartyRooms();openPartyLive(room.id,code,room.room_name)}catch(e){toast(e.message||'Could not join room.')}});
+$('#createPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to create a party.');return}const roomName=(prompt('Enter your party room name:','Sargam Party')||'').trim().slice(0,50);if(!roomName)return;try{const {data:room,error}=await supabaseClient.from('party_rooms').insert({host_id:currentUser.id,room_name:roomName}).select('id,room_code').single();if(error)throw error;const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'host'});if(joinError)throw joinError;await refreshPartyRooms();alert('Your party is ready! Share this room code: '+room.room_code);toast('Party room created.');openPartyLive(room.id,room.room_code,roomName)}catch(e){showAppError('Could not create party',e)}});
+$('#joinPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to join a party.');return}const code=(prompt('Enter the 6-character room code:')||'').trim().toUpperCase();if(!code)return;try{const {data:room,error}=await supabaseClient.from('party_rooms').select('id,room_name').eq('room_code',code).eq('status','open').maybeSingle();if(error)throw error;if(!room)throw new Error('Room not found. Check the code and try again.');const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(joinError&&joinError.code!=='23505')throw joinError;toast('Joined '+room.room_name+'.');refreshPartyRooms();openPartyLive(room.id,code,room.room_name)}catch(e){showAppError('Could not join party room',e)}});
 $('#refreshPartyBtn')?.addEventListener('click',refreshPartyRooms);
 
 function setTimer(){const sec=Math.floor((Date.now()-started)/1000);$('#timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
@@ -767,3 +780,7 @@ $('#partyGiftBtn')?.addEventListener('click',async()=>{
 setAuthMethod('email');initAuth();
 // Sargam Studio is online-first: do not register an offline service worker.
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(registrations=>registrations.forEach(registration=>registration.unregister())).catch(()=>{}));
+
+/* Global visible diagnostics: never hide errors behind a clipped toast. */
+window.addEventListener('error',event=>showAppError('Application error',event.message||'A script error occurred'));
+window.addEventListener('unhandledrejection',event=>showAppError('Application operation failed',event.reason));
