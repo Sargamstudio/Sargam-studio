@@ -301,7 +301,7 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null,roomMode='mult
   partyChannel.subscribe(async(status,channelError)=>{
    if(status==='SUBSCRIBED'){
     try{await partyChannel.track({user_id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer',joined_at:new Date().toISOString(),speakerRequested:false,speakerRequestedAt:null});$('#partyLiveStatus').textContent='You joined as a listener. Tap the microphone to request a live mic.';await refreshPartyChatHistory();await refreshPartySongQueue();syncPartyPeers()}
-    catch(e){console.warn(e);$('#partyLiveStatus').textContent='Could not publish your live presence.'}
+    catch(e){$('#partyLiveStatus').textContent='Room mein connect nahi ho paya. Dobara join karein.';showAppError('Party room presence',e)}
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){const detail=channelError?.message||status;const s=$('#partyLiveStatus');if(s)s.textContent='Party connection failed: '+detail;showAppError('Party room connection failed',detail);if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}}
   });
   $('#partyLivePanel').scrollIntoView({behavior:'smooth',block:'center'});
@@ -313,7 +313,35 @@ async function leavePartyLive(){
  if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}
  activeParty=null;partyMuted=false;const panel=$('#partyLivePanel');if(panel)panel.hidden=true;const player=$('#partySongPlayer');if(player){player.pause();player.removeAttribute('src');player.load()}if(partySongObjectUrl){URL.revokeObjectURL(partySongObjectUrl);partySongObjectUrl=null}
 }
-$('#partyMicToggle')?.addEventListener('click',async()=>{if(!activeParty||!partyChannel||!currentUser)return;if(activeParty.singPolicy==='following'&&activeParty.hostId!==currentUser.id){const {data:follows,error:followError}=await supabaseClient.from('singer_follows').select('following_id').eq('follower_id',currentUser.id).eq('following_id',activeParty.hostId).maybeSingle();if(followError){showAppError('Could not verify singer permission',followError);return}if(!follows){toast('Is room mein mic use karne ke liye Host ko follow karna zaroori hai.','error');return}}const people=Object.values(partyChannel.presenceState()).flat(),mine=people.find(x=>x?.user_id===currentUser.id);if(mine?.speakerRequested){partyMuted=true;if(partyLocalStream)partyLocalStream.getAudioTracks().forEach(t=>t.enabled=false);await partyChannel.track({...mine,speakerRequested:false,speakerRequestedAt:null});const b=$('#partyMicToggle');b.textContent='🎤';b.setAttribute('aria-label','Request microphone');toast('You left the live mic and are listening now.');syncPartyPeers();return}try{if(!partyLocalStream)partyLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});partyMuted=false;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=false);await partyChannel.track({...mine,speakerRequested:true,speakerRequestedAt:new Date().toISOString()});const b=$('#partyMicToggle');b.textContent='🎙';b.setAttribute('aria-label','Leave microphone');toast('Mic request sent. If all mic seats are full, you will wait.');syncPartyPeers()}catch(e){showAppError('Microphone request failed',e.name==='NotAllowedError'?'Microphone permission was denied. Allow microphone access and retry.':e)}});
+$('#partyMicToggle')?.addEventListener('click',async()=>{
+ if(!activeParty||!partyChannel||!currentUser)return;
+ const button=$('#partyMicToggle');if(button)button.disabled=true;
+ try{
+  if(activeParty.singPolicy==='following'&&activeParty.hostId!==currentUser.id){
+   const {data:follows,error}=await supabaseClient.from('singer_follows').select('following_id').eq('follower_id',currentUser.id).eq('following_id',activeParty.hostId).maybeSingle();
+   if(error)throw error;
+   if(!follows){toast('Mic use karne ke liye pehle Host ko follow karein.','error');return}
+  }
+  const people=Object.values(partyChannel.presenceState()).flat(),mine=people.find(x=>x?.user_id===currentUser.id);
+  if(!mine)throw new Error('Room connection abhi taiyar nahi hai. Thodi der baad dobara try karein.');
+  if(mine.speakerRequested){
+   partyMuted=true;if(partyLocalStream)partyLocalStream.getAudioTracks().forEach(t=>t.enabled=false);
+   await partyChannel.track({...mine,speakerRequested:false,speakerRequestedAt:null});
+   if(button){button.textContent='🎤';button.setAttribute('aria-label','Request microphone')}
+   toast('Aap mic se hatkar listener ban gaye.');await syncPartyPeers();return;
+  }
+  if(!window.isSecureContext){throw new Error('Microphone ke liye secure HTTPS page kholein.')}
+  if(!navigator.mediaDevices?.getUserMedia){throw new Error('Is browser mein microphone access supported nahi hai. Chrome mein page kholkar try karein.')}
+  if(!partyLocalStream)partyLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  partyMuted=true;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=false);
+  await partyChannel.track({...mine,speakerRequested:true,speakerRequestedAt:new Date().toISOString()});
+  if(button){button.textContent='🎙';button.setAttribute('aria-label','Leave microphone')}
+  toast('Mic request bhej di gayi. Seat milne par aapki awaaz live hogi.');await syncPartyPeers();
+ }catch(e){
+  if(partyLocalStream&&!Object.values(partyChannel?.presenceState?.()||{}).flat().some(x=>x?.user_id===currentUser.id&&x?.speakerRequested)){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}
+  showAppError('Microphone',e.name==='NotAllowedError'?'Browser mein microphone permission Allow karein.':e.name==='NotFoundError'?'Phone mein microphone nahi mila.':e.name==='NotReadableError'?'Microphone kisi doosri app mein use ho raha hai.':e);
+ }finally{if(button)button.disabled=false}
+});
 $('#partyLiveExit')?.addEventListener('click',leavePartyLive);
 
 async function refreshPartyRooms(){
