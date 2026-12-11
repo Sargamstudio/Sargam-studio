@@ -3,23 +3,44 @@ const songs=[{title:'Morning Raag',artist:'Sargam Studio',tag:'Hot',count:'1.2k'
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];let selected=songs[0],recorder=null,chunks=[],audioUrl=null,latestRecordingBlob=null,started=0,tick=null,authMode='login',authMethod='email',supabaseClient=null,currentUser=null,otpPending=false;
 const authRedirectUrl=()=>'https://sargamstudio.github.io/Sargam-studio/';
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
-/* First-launch language selection */
+/* Full-screen first launch language chooser and interface translations */
 const languageScreen=$('#languageScreen');
+const languageDict={
+ Hindi:{welcome:'Sargam Studio में आपका स्वागत है!',search:'गाने और गायकों को खोजें...',hot:'लोकप्रिय',tuner:'AI ट्यूनर',official:'ऑफिशियल',original:'ओरिजिनल गाने',discover:'खोजें',sing:'गाएँ',activity:'गतिविधि',profile:'प्रोफ़ाइल',login:'लॉगिन के बाद सभी सुविधाएँ पाएँ',google:'Google से जारी रखें',facebook:'Facebook से जारी रखें',email:'ईमेल इस्तेमाल करें',phone:'मोबाइल नंबर से जारी रखें',started:'शुरू करें'},
+ Marathi:{welcome:'Sargam Studio मध्ये तुमचे स्वागत आहे!',search:'गाणी आणि गायक शोधा...',hot:'लोकप्रिय',tuner:'AI ट्यूनर',official:'ऑफिशियल',original:'मूळ गाणी',discover:'शोधा',sing:'गाणे गा',activity:'अ‍ॅक्टिव्हिटी',profile:'प्रोफाइल',login:'लॉगिन केल्यानंतर सर्व सुविधा मिळवा',google:'Google सह पुढे जा',facebook:'Facebook सह पुढे जा',email:'ईमेल वापरा',phone:'मोबाइल नंबर वापरा',started:'सुरू करा'},
+ Bhojpuri:{welcome:'Sargam Studio में रउआ के स्वागत बा!',search:'गाना आ गायक खोजीं...',hot:'लोकप्रिय',tuner:'AI ट्यूनर',official:'ऑफिशियल',original:'ओरिजिनल गाना',discover:'खोजीं',sing:'गाईं',activity:'गतिविधि',profile:'प्रोफाइल',login:'लॉगिन के बाद सभ सुविधा पाईं',google:'Google से जारी रखीं',facebook:'Facebook से जारी रखीं',email:'ईमेल इस्तेमाल करीं',phone:'मोबाइल नंबर से जारी रखीं',started:'शुरू करीं'},
+ Tamil:{welcome:'Sargam Studio-க்கு வரவேற்கிறோம்!',search:'பாடல்கள் மற்றும் பாடகர்களைத் தேடுங்கள்...',hot:'பிரபலமானவை',tuner:'AI ட்யூனர்',official:'அதிகாரப்பூர்வம்',original:'அசல் பாடல்கள்',discover:'கண்டறி',sing:'பாடு',activity:'செயல்பாடு',profile:'சுயவிவரம்',login:'உள்நுழைந்து அனைத்து அம்சங்களையும் பெறுங்கள்',google:'Google மூலம் தொடரவும்',facebook:'Facebook மூலம் தொடரவும்',email:'மின்னஞ்சலைப் பயன்படுத்தவும்',phone:'மொபைல் எண்ணைப் பயன்படுத்தவும்',started:'தொடங்கு'},
+ Bengali:{welcome:'Sargam Studio-তে স্বাগতম!',search:'গান ও গায়ক খুঁজুন...',hot:'জনপ্রিয়',tuner:'AI টিউনার',official:'অফিশিয়াল',original:'মৌলিক গান',discover:'আবিষ্কার',sing:'গান করুন',activity:'কার্যকলাপ',profile:'প্রোফাইল',login:'সব সুবিধা পেতে লগইন করুন',google:'Google দিয়ে চালিয়ে যান',facebook:'Facebook দিয়ে চালিয়ে যান',email:'ইমেল ব্যবহার করুন',phone:'মোবাইল নম্বর ব্যবহার করুন',started:'শুরু করুন'},
+ Telugu:{welcome:'Sargam Studio కి స్వాగతం!',search:'పాటలు మరియు గాయకులను వెతకండి...',hot:'పాపులర్',tuner:'AI ట్యూనర్',official:'అధికారికం',original:'ఒరిజినల్ పాటలు',discover:'కనుగొనండి',sing:'పాడండి',activity:'కార్యకలాపం',profile:'ప్రొఫైల్',login:'అన్ని ఫీచర్ల కోసం లాగిన్ అవ్వండి',google:'Google తో కొనసాగండి',facebook:'Facebook తో కొనసాగండి',email:'ఈమెయిల్ ఉపయోగించండి',phone:'మొబైల్ నంబర్ ఉపయోగించండి',started:'ప్రారంభించండి'},
+ Gujarati:{welcome:'Sargam Studio માં આપનું સ્વાગત છે!',search:'ગીતો અને ગાયકો શોધો...',hot:'લોકપ્રિય',tuner:'AI ટ્યુનર',official:'ઓફિશિયલ',original:'મૂળ ગીતો',discover:'શોધો',sing:'ગાઓ',activity:'પ્રવૃત્તિ',profile:'પ્રોફાઇલ',login:'બધી સુવિધાઓ માટે લોગિન કરો',google:'Google સાથે ચાલુ રાખો',facebook:'Facebook સાથે ચાલુ રાખો',email:'ઈમેલ વાપરો',phone:'મોબાઇલ નંબર વાપરો',started:'શરૂ કરો'},
+ Punjabi:{welcome:'Sargam Studio ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ!',search:'ਗੀਤ ਅਤੇ ਗਾਇਕ ਲੱਭੋ...',hot:'ਪ੍ਰਸਿੱਧ',tuner:'AI ਟਿਊਨਰ',official:'ਆਫ਼ਿਸ਼ਲ',original:'ਅਸਲ ਗੀਤ',discover:'ਖੋਜੋ',sing:'ਗਾਓ',activity:'ਗਤੀਵਿਧੀ',profile:'ਪ੍ਰੋਫ਼ਾਈਲ',login:'ਸਾਰੀਆਂ ਸਹੂਲਤਾਂ ਲਈ ਲਾਗਇਨ ਕਰੋ',google:'Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ',facebook:'Facebook ਨਾਲ ਜਾਰੀ ਰੱਖੋ',email:'ਈਮੇਲ ਵਰਤੋ',phone:'ਮੋਬਾਈਲ ਨੰਬਰ ਵਰਤੋ',started:'ਸ਼ੁਰੂ ਕਰੋ'}
+};
+function applyAppLanguage(){
+ const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'["English"]');
+ const lang=saved[0]||'English',d=languageDict[lang]||{};
+ const set=(sel,val)=>{const el=$(sel);if(el&&val)el.textContent=val};
+ set('.home-welcome',d.welcome||'Unlock more interesting features in Sargam Studio!');
+ const search=$('#songSearch');if(search)search.placeholder=d.search||'Hot Search: Search songs, singers...';
+ const cats=$$('.music-category');['hot','tuner','official','original'].forEach((k,i)=>{if(cats[i])cats[i].textContent=['🔥 ','','', ''][i]+(d[k]||['Hot','AI Tuner','Official','Original Songs'][i])});
+ const nav=$$('.tab');const navKeys=['discover','sing','activity','profile'];nav.forEach((el,i)=>{if(d[navKeys[i]]){const t=el.querySelector('.tab-label');if(t)t.textContent=d[navKeys[i]]}});
+ const title=$('#authTitle');if(title&&d.login)title.textContent=d.login;
+ const labels=[['#googleLogin',d.google],['#facebookLogin',d.facebook],['#emailLogin',d.email],['#phoneLogin',d.phone],['#languageStart',d.started]];
+ labels.forEach(([s,v])=>{const el=$(s);if(el&&v){const icon=el.querySelector('span');el.textContent=v;if(icon)el.prepend(icon)}});
+}
 if(languageScreen){
- const savedLanguages=JSON.parse(localStorage.getItem('sargamLanguages')||'null');
- if(savedLanguages?.length) languageScreen.hidden=true;
- $( '.language-option' ).forEach(option=>option.addEventListener('click',()=>{
-  option.classList.toggle('selected');
-  option.setAttribute('aria-pressed',option.classList.contains('selected')?'true':'false');
+ const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'null');
+ if(saved?.length){languageScreen.hidden=true;$$('.language-option').forEach(o=>{const on=saved.includes(o.dataset.language);o.classList.toggle('selected',on);o.setAttribute('aria-pressed',String(on))})}
+ $$('.language-option').forEach(option=>option.addEventListener('click',()=>{
+  option.classList.toggle('selected');option.setAttribute('aria-pressed',String(option.classList.contains('selected')));
  }));
  $('#languageStart').addEventListener('click',()=>{
-  const chosen=$( '.language-option.selected' ).map(x=>x.dataset.language);
+  const chosen=$$('.language-option.selected').map(x=>x.dataset.language);
   if(!chosen.length){toast('Please select at least one language.');return}
   localStorage.setItem('sargamLanguages',JSON.stringify(chosen));
-  languageScreen.hidden=true;
+  languageScreen.hidden=true;applyAppLanguage();
   if(!currentUser)openAuth('login');
-  toast('Your languages are saved!');
  });
+ applyAppLanguage();
 }
 
 let homeCategory='Hot';
@@ -155,8 +176,8 @@ $('#saveAccountEmail').onclick=async()=>{if(!currentUser||!supabaseClient){toast
 $$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>{const rupees=Number(btn.dataset.recharge);$('#paymentNote').textContent='₹'+rupees+' = '+rupees+' coins. Payment gateway is not connected yet, so no money has been charged and no coins were added.';toast('Recharge will be enabled after secure payment setup.')}));
 
 function authConfigured(){return !!(window.SARGAM_CONFIG?.supabaseUrl&&window.SARGAM_CONFIG?.supabaseAnonKey&&window.supabase?.createClient)}
-function openAuth(mode='login'){$('#authBackdrop').classList.add('open');$('#authChoiceActions').hidden=false;$('#authDetail').hidden=true;$('#authTitle').textContent='Enjoy all features after log in.';$('#authDetailMessage').textContent='';if(mode!=='login')showAuthDetails(mode)}
-function showAuthDetails(mode='login',method='email'){$('#authChoiceActions').hidden=true;$('#authDetail').hidden=false;$('#authTitle').textContent='Welcome to Sargam';setAuthMethod(method);setAuthMode(mode);$('#authDetailMessage').textContent='';}
+function openAuth(mode='login'){$('#authBackdrop').classList.add('open');$('#authChoiceActions').hidden=false;$('#authDetail').hidden=true;$('#authTitle').textContent='Enjoy all features after log in.';applyAppLanguage();$('#authDetailMessage').textContent='';if(mode!=='login')showAuthDetails(mode)}
+function showAuthDetails(mode='login',method='email'){$('#authChoiceActions').hidden=true;$('#authDetail').hidden=false;$('#authTitle').textContent='Welcome to Sargam';applyAppLanguage();setAuthMethod(method);setAuthMode(mode);$('#authDetailMessage').textContent='';}
 
 function closeAuth(){$('#authBackdrop').classList.remove('open')}
 function setAuthMode(mode){authMode=mode;const registering=mode==='register',recovery=mode==='recovery';$('#loginTab').hidden=recovery;$('#registerTab').hidden=recovery;$('#loginTab').classList.toggle('active',!registering&&!recovery);$('#registerTab').classList.toggle('active',registering);$('#nameField').hidden=!registering;$('#authName').required=registering;$('#authPassword').autocomplete=registering||recovery?'new-password':'current-password';$('#authPassword').placeholder=recovery?'Enter your new password':'At least 8 characters';$('#authSubmit').textContent=recovery?'Update password':registering?(authMethod==='email'?'Create account':'Send signup OTP'):(authMethod==='email'?'Sign in securely':'Send login OTP');$('#authTitle').textContent=recovery?'Set a new password':registering?'Create your singer account':'Welcome to Sargam';$('#forgotPassword').hidden=authMethod!=='email'||registering||recovery;document.querySelectorAll('.auth-methods').forEach(el=>el.hidden=recovery);otpPending=false;$('#otpField').hidden=true;$('#authOtp').required=false;$('#resendOtp').hidden=true;$('#passwordField').hidden=recovery?false:authMethod!=='email';$('#emailField').hidden=recovery?true:authMethod!=='email';$('#phoneField').hidden=recovery?true:authMethod==='email';$('#authPassword').required=authMethod==='email'||recovery;$('#authEmail').required=authMethod==='email'&&!recovery;$('#authPhone').required=authMethod==='phone'&&!recovery;}
