@@ -592,15 +592,17 @@ async function refreshSingerDiscovery(query=''){
 }
 $('#singerSearch')?.addEventListener('input',e=>{clearTimeout(singerSearchTimer);const value=e.target.value;singerSearchTimer=setTimeout(()=>refreshSingerDiscovery(value),250)});
 async function refreshProfileSongStats(){
- const countEl=$('#profileSongCount'),preview=$('#profileSongPreview');if(!countEl)return;
- if(!currentUser||!supabaseClient){countEl.textContent='0';preview.innerHTML='<p class="tiny-note">Sign in and save a recording to build your song list.</p>';return}
+ const countEl=$('#profileSongCount'),preview=$('#profileSongPreview'),songList=$('#profileSongList');if(!countEl)return;
+ const hosts=[preview,songList].filter(Boolean);
+ const renderEmpty=message=>hosts.forEach(host=>host.innerHTML='<p class="tiny-note">'+message+'</p>');
+ if(!currentUser||!supabaseClient){countEl.textContent='0';renderEmpty('Sign in and save a recording to build your song list.');return}
  try{
-  const {data,error}=await supabaseClient.from('recordings').select('id,title,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(3);if(error)throw error;
+  const {data,error}=await supabaseClient.from('recordings').select('id,title,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20);if(error)throw error;
   const {count,error:countError}=await supabaseClient.from('recordings').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id);if(countError)throw countError;
-  countEl.textContent=String(count||0);preview.innerHTML='';
-  if(!data?.length){preview.innerHTML='<p class="tiny-note">No songs yet. Record your voice and save your first song.</p>';return}
-  data.forEach(item=>{const row=document.createElement('div');row.className='profile-song-row';const title=document.createElement('b');title.textContent=item.title||'My singing';const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleDateString();row.append(title,date);preview.append(row)});
- }catch(e){countEl.textContent='0';preview.innerHTML='<p class="tiny-note">Could not load songs right now.</p>'}
+  countEl.textContent=String(count||0);
+  if(!data?.length){renderEmpty('No songs yet. Record your voice and save your first song.');return}
+  hosts.forEach(host=>{host.innerHTML='';data.slice(0,host===songList?20:3).forEach(item=>{const row=document.createElement('div');row.className='profile-song-row';const title=document.createElement('b');title.textContent=item.title||'My singing';const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleDateString();row.append(title,date);host.append(row)})});
+ }catch(e){countEl.textContent='—';renderEmpty('Could not load songs: '+(e.message||'Please try again.'))}
 }
 
 /* Private one-to-one messaging */
