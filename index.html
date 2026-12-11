@@ -78,6 +78,26 @@
    <div class="party-room-heading"><b id="partyLiveTitle">Singing &amp; Chill Party 🎤</b><small>ID: <strong id="partyLiveRoomCode">000000</strong> <span>•</span> <span id="partyOnlineCount">0 Online</span></small></div>
    <button class="party-room-close" id="partyLiveExit" type="button" aria-label="Leave party room">×</button>
   </div>
+  <div class="party-mode-bar">
+   <span class="party-mode-label">ROOM MODE</span>
+   <div class="party-mode-switch" role="group" aria-label="Party room mode">
+    <button type="button" class="active" data-party-mode="multi">🎤 Multi Mode</button>
+    <button type="button" data-party-mode="solo">🎙 Solo Mode</button>
+   </div>
+   <span id="partyModeHint">Sing together with up to 8 live mics</span>
+  </div>
+  <div class="party-stage-title"><b>🎶 Singing Stage</b><span>Choose a song and join the queue</span></div>
+  <div class="party-song-tools">
+   <input id="partySongSearch" type="search" maxlength="80" placeholder="Search or type a song name…" aria-label="Search party songs">
+   <button type="button" class="primary" id="partySongRequestBtn">＋ Add to queue</button>
+  </div>
+  <div class="party-song-shortcuts">
+   <button type="button" data-party-preset="My own song">My own song</button>
+   <button type="button" data-party-preset="Duet request">Duet</button>
+   <button type="button" data-party-preset="Group singing">Group song</button>
+  </div>
+  <div class="party-queue-heading"><b>🎵 Singing Queue</b><span id="partyQueueCount">0 songs</span></div>
+  <div id="partySongQueue" class="party-song-queue"><div class="party-queue-empty">No songs in queue yet. Add a song to start singing!</div></div>
   <div class="party-room-seat-grid" id="partySeatGrid" aria-label="Eight live microphone seats">
    <div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div>
   </div>
@@ -232,5 +252,5 @@
   </div>
  </div>
 </div><div class="toast" id="toast" role="status"></div>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js?v=20261211-profile-2020-ui-22"></script><script src="app.js?v=party-chat-20261211-1"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js?v=20261211-profile-2020-ui-22"></script><script src="app.js?v=party-singing-room-20261211-1"></script>
 </body></html>
