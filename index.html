@@ -56,22 +56,34 @@
  </aside>
 </div>
 \n<div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
- <div class="auth-sheet">
-  <div class="auth-head"><div><div class="eyebrow">JOIN THE COMMUNITY</div><h3 id="authTitle">Welcome to Sargam</h3></div><button class="icon-close" id="authClose" aria-label="Close">×</button></div>
-  <div class="auth-tabs"><button class="active" id="loginTab" type="button">Sign in</button><button id="registerTab" type="button">Create account</button></div>
-  <div class="auth-methods" role="group" aria-label="Sign-in method"><button class="active" id="emailMethod" type="button">Email + Password</button><button id="phoneMethod" type="button">Mobile OTP</button></div>
-  <form class="auth-form" id="authForm">
-   <label id="nameField" hidden>Display name<input id="authName" maxlength="60" autocomplete="name" placeholder="Your singer name"></label>
-   <label id="emailField">Email address<input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
-   <label id="passwordField">Password<input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
-   <label id="phoneField" hidden>Mobile number<input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210"></label>
-   <label id="otpField" hidden>6-digit OTP<input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter OTP"></label>
-   <button class="auth-submit" id="authSubmit" type="submit">Sign in securely</button>
-   <button class="auth-link" id="forgotPassword" type="button">Forgot password?</button>
-   <button class="auth-link" id="resendOtp" type="button" hidden>Send OTP again</button>
+ <div class="auth-sheet auth-choice-sheet">
+  <div class="choice-heading"><span class="choice-headphone">♬</span><b id="authTitle">Enjoy all features after log in.</b><button class="icon-close" id="authClose" aria-label="Close">×</button></div>
+  <div class="auth-choice-actions" id="authChoiceActions">
+   <button class="social-login google-login" id="googleLogin" type="button"><span class="google-mark">G</span>Continue with Google</button>
+   <button class="social-login facebook-login" id="facebookLogin" type="button"><span class="facebook-mark">f</span>Continue with Facebook</button>
+   <button class="social-login email-login" id="emailLogin" type="button"><span class="email-mark">✉</span>Use email</button>
+   <div class="choice-or"><span></span>Or<span></span></div>
+   <button class="phone-login" id="phoneLogin" type="button" aria-label="Use mobile number">▣</button>
+   <label class="terms-choice"><input type="checkbox" id="termsAgree" checked><span>I agree to the Sargam Studio <a href="#" id="termsLink">Terms of Service</a> and confirm that I have read the <a href="#" id="privacyLink">Privacy Policy</a>.</span></label>
    <div class="auth-message" id="authMessage" role="status"></div>
-  </form>
-  <p class="auth-hint">Email passwords are securely handled by Supabase Auth. Phone login uses a one-time SMS code. Never share your OTP or password.</p>
+  </div>
+  <div class="auth-detail" id="authDetail" hidden>
+   <div class="auth-head"><div><div class="eyebrow">JOIN THE COMMUNITY</div><h3>Welcome to Sargam</h3></div><button class="auth-link" id="backToChoices" type="button">‹ Back</button></div>
+   <div class="auth-tabs"><button class="active" id="loginTab" type="button">Sign in</button><button id="registerTab" type="button">Create account</button></div>
+   <div class="auth-methods" role="group" aria-label="Sign-in method"><button class="active" id="emailMethod" type="button">Email + Password</button><button id="phoneMethod" type="button">Mobile OTP</button></div>
+   <form class="auth-form" id="authForm">
+    <label id="nameField" hidden>Display name<input id="authName" maxlength="60" autocomplete="name" placeholder="Your singer name"></label>
+    <label id="emailField">Email address<input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+    <label id="passwordField">Password<input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
+    <label id="phoneField" hidden>Mobile number<input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210"></label>
+    <label id="otpField" hidden>6-digit OTP<input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter OTP"></label>
+    <button class="auth-submit" id="authSubmit" type="submit">Sign in securely</button>
+    <button class="auth-link" id="forgotPassword" type="button">Forgot password?</button>
+    <button class="auth-link" id="resendOtp" type="button" hidden>Send OTP again</button>
+    <div class="auth-message" id="authDetailMessage" role="status"></div>
+   </form>
+   <p class="auth-hint">Email passwords are securely handled by Supabase Auth. Phone login uses a one-time SMS code. Never share your OTP or password.</p>
+  </div>
  </div>
 </div><div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js"></script><script src="app.js"></script>
