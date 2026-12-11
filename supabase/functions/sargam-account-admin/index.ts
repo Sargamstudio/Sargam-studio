@@ -72,8 +72,8 @@ Deno.serve(async (req: Request) => {
     }
     const { error: updateError } = await admin.from("content_reports").update({ status }).eq("id", reportId);
     if (updateError) return reply({ error: "Could not update report status." }, 500);
-    await admin.from("moderation_actions").insert({ actor_id: user.id, report_id: reportId, target_user_id: report.reported_user_id, action: decision === "delete_moment" ? "moment_deleted" : decision, details: { previous_status: report.status, resulting_status: status } });
-    return reply({ success: true, status });
+    const { error: auditError } = await admin.from("moderation_actions").insert({ actor_id: user.id, report_id: reportId, target_user_id: report.reported_user_id, action: decision === "delete_moment" ? "moment_deleted" : decision, details: { previous_status: report.status, resulting_status: status } });
+    return reply({ success: true, status, audit_warning: auditError ? "The report action completed, but the audit entry could not be saved." : null });
   }
   return reply({ error: "Unknown action." }, 400);
 });
