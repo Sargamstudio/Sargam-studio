@@ -416,3 +416,101 @@ button:disabled{opacity:.65;cursor:wait}
 .profile-xml-page .security-note{margin:14px 15px;background:#fafafa;color:#555;border:1px solid #eee}
 .profile-xml-page .security-note p{color:#666}
 @media(max-width:380px){.profile-xml-user{gap:9px;padding:0 12px}.profile-xml-avatar{width:66px;height:66px;flex-basis:66px}.profile-xml-user-info>b{font-size:18px}.profile-xml-user-info .profile-bio{font-size:11px}.profile-xml-tabs button{padding:0 11px;font-size:11px}}
+
+
+
+/* SARGAM CLASSIC 2020-ERA UI REFRESH — light karaoke community layout */
+:root{--bg:#f5f5f7;--panel:#fff;--panel2:#fafafa;--text:#29252b;--muted:#929097;--pink:#f0447d;--violet:#ed5c8e;--line:#ece9ed}
+html,body{background:#f4f4f6!important;color:#29252b!important}
+body{font-family:Arial,"Noto Sans",sans-serif!important}
+.app-shell{max-width:520px!important;min-height:100vh!important;background:#fff!important;padding-bottom:92px!important;box-shadow:0 0 18px #00000008}
+.topbar{height:56px!important;padding:0 15px!important;background:#fff!important;border-bottom:1px solid #f0edf0!important;position:sticky;top:0;z-index:30}
+.brand{gap:8px!important}.brand-mark{width:32px!important;height:32px!important;border-radius:50%!important;background:#f0447d!important;color:#fff!important;font-size:20px!important}
+.brand b{font-size:14px!important;letter-spacing:1px!important;color:#29252b!important}.brand small{font-size:8px!important;letter-spacing:2px!important;color:#999!important}
+.avatar{width:34px!important;height:34px!important;background:#fff5f8!important;border:1px solid #f6dce5!important;color:#e7447b!important}
+main{padding:0 14px!important}
+.page{background:#fff!important;color:#29252b!important;padding-bottom:20px!important}
+.page h1,.page h2,.page h3,.section-head h2{color:#29252b!important}
+.eyebrow{color:#e84a7d!important;letter-spacing:1px!important}
+.hero,.starmaker-hero{display:none!important}
+.tabs{position:fixed!important;z-index:60!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:min(100%,520px)!important;height:66px!important;margin:0!important;padding:6px 5px max(6px,env(safe-area-inset-bottom))!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:0!important;border:0!important;border-top:1px solid #eae7eb!important;border-radius:0!important;background:#fff!important;box-shadow:0 -3px 14px #00000008!important}
+.tab{flex:1!important;min-width:0!important;gap:3px!important;color:#999!important;font-size:22px!important}
+.tab small{font-size:10px!important;color:inherit!important}
+.tab.active{color:#ed477d!important}
+.moment-top{margin:0 -14px 0!important;padding:12px 15px 0!important;background:#fff!important}
+.moment-brand h1{font-size:21px!important;color:#28242a!important;margin:2px 0 0!important}
+.moment-search-btn{border:0!important;border-radius:50%!important;background:#f7f4f6!important;color:#e9477b!important}
+.moment-feed-tabs{display:flex!important;gap:26px!important;margin:12px 0 10px!important;border-bottom:1px solid #eee!important}
+.moment-feed-tab{padding:10px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#888!important;font-size:13px!important}
+.moment-feed-tab.active{color:#e94379!important;border-bottom:2px solid #ed477d!important}
+.home-promo-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 20px!important}
+.promo-tile{min-height:90px!important;padding:10px 8px!important;border:1px solid #f0e9ed!important;border-radius:12px!important;background:#fff!important;color:#333!important;box-shadow:0 2px 8px #00000005!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important}
+.promo-icon{width:30px!important;height:30px!important;border-radius:50%!important;background:#fff0f5!important;color:#e94379!important;display:grid!important;place-items:center!important;font-size:17px!important}
+.promo-tile b{font-size:11px!important;color:#333!important}.promo-tile small{font-size:9px!important;color:#999!important}.promo-tile i{display:none!important}
+.home-trending-head{margin:18px 0 12px!important}.home-trending-head h2{font-size:18px!important}.home-trending-head small{font-size:9px!important;color:#e64b7d!important}
+.moment-welcome-card{min-height:130px!important;padding:16px!important;border-radius:13px!important;background:linear-gradient(110deg,#fff0f5,#fff8fa)!important;border:1px solid #f8dce6!important;color:#333!important;box-shadow:none!important}
+.moment-welcome-card h2{font-size:19px!important;color:#332a30!important}.moment-welcome-card p{font-size:11px!important;color:#8d7d84!important}
+.moment-cta,.primary,.auth-submit{background:#ed477d!important;color:#fff!important;border:0!important;border-radius:22px!important;box-shadow:none!important}
+.moment-cta{padding:9px 14px!important;font-size:11px!important}
+.moment-music-art{background:#f8dce7!important;color:#e84a7d!important}
+.moment-quick-row{gap:8px!important;margin:13px 0 22px!important}
+.moment-quick{border:1px solid #eee!important;background:#fff!important;border-radius:12px!important;color:#333!important;box-shadow:none!important;padding:12px 5px!important}
+.moment-quick span{color:#e9477b!important}.moment-quick b{font-size:11px!important;color:#333!important}.moment-quick small{font-size:9px!important;color:#999!important}
+.section-head{margin:18px 0 11px!important}.section-head h2{font-size:18px!important}.section-head .eyebrow{font-size:9px!important}
+.search,.hot-search{background:#f5f5f6!important;border:1px solid #efedf0!important;border-radius:24px!important;color:#888!important}
+.search input{color:#333!important}.search input::placeholder{color:#aaa!important}
+.music-categories{gap:24px!important;border-bottom:1px solid #eee!important}
+.music-category{font-size:13px!important;color:#888!important}.music-category.active{color:#e94379!important}.music-category.active:after{background:#ed477d!important;height:2px!important}
+.song-list{gap:0!important}
+.song,.starmaker-song{background:#fff!important;border:0!important;border-bottom:1px solid #f0edf0!important;border-radius:0!important;padding:10px 2px!important;min-height:82px!important;box-shadow:none!important}
+.song-art,.starmaker-song .song-art{width:62px!important;height:62px!important;border-radius:9px!important;background:linear-gradient(135deg,#f5c4d6,#e66c98)!important;color:#fff!important}
+.song-info b,.starmaker-song .song-info b{font-size:13px!important;color:#302a30!important}.song-info small,.starmaker-song .song-artist,.starmaker-song .song-info small{font-size:10px!important;color:#999!important}
+.song button,.starmaker-song button{background:#fff!important;border:1px solid #ed477d!important;color:#ed477d!important;border-radius:20px!important;padding:7px 13px!important;font-size:10px!important}
+.singer-discovery-list,.moment-posts{gap:10px!important}
+.empty-card,.security-note,.moment-composer,.moment-post,.singer-card{background:#fff!important;color:#333!important;border:1px solid #eee!important;border-radius:12px!important;box-shadow:none!important}
+.empty-card p,.muted,.moment-composer small{color:#929097!important}
+.moment-composer textarea{background:#fafafa!important;color:#333!important;border:1px solid #eee!important;border-radius:10px!important}
+button.secondary,.secondary{background:#fff!important;color:#e6477b!important;border:1px solid #f0cbd9!important;border-radius:20px!important}
+#page-party>.eyebrow{margin-top:12px!important}
+#page-party>h2,#page-sing>h2,#page-message>h2{font-size:21px!important;margin:7px 0!important}
+.party-actions{display:flex!important;gap:8px!important;margin:14px 0!important}
+.party-actions button{flex:1!important;min-height:40px!important}
+.party-room-help{background:#fff5f8!important;border:1px solid #f7dce6!important;border-radius:10px!important;color:#8b6f7b!important;padding:12px!important;font-size:11px!important;line-height:1.5!important}
+.party-rooms-list{display:grid!important;gap:9px!important}
+.party-room-card,.party-card,.party-room-item{background:#fff!important;border:1px solid #eee!important;border-radius:12px!important;color:#333!important;box-shadow:0 2px 8px #00000005!important}
+.party-live-panel,.party-room-screen{background:#fff!important;color:#333!important;border:1px solid #eee!important;border-radius:14px!important;box-shadow:none!important}
+.party-room-screen-header{background:#fff5f8!important;color:#333!important;border-bottom:1px solid #f3e6eb!important}
+.party-room-heading b,.party-room-chat-heading b{color:#333!important}
+.party-room-heading small,.party-room-stage-meta,.party-room-chat-heading span,.party-live-note{color:#888!important}
+.party-seat{background:#fff!important;border-color:#eee!important;color:#333!important}
+.party-seat small{color:#777!important}.party-seat.empty .party-seat-avatar{background:#fafafa!important;color:#e9477b!important;border-color:#efcbd9!important}
+.party-room-stage-meta{border-color:#eee!important}
+.party-room-chat-feed{background:#fafafa!important;border-color:#eee!important}
+.party-room-compose{background:#fff!important;border-top:1px solid #eee!important}
+.party-room-compose input{background:#f7f7f8!important;border-color:#eee!important;color:#333!important}
+.party-compose-mic{background:#ed477d!important}.party-compose-gift{background:#f3a1bc!important}.party-compose-send{background:#ed477d!important}
+.record-card,.lyrics-box,.effects-panel,.saved-recordings{background:#fff!important;color:#333!important;border:1px solid #eee!important;border-radius:13px!important;box-shadow:none!important}
+.record-meta b,.record-meta small,.record-meta span{color:#333!important}.record-meta small,.record-meta span{color:#999!important}
+.record-art{background:#f8dce7!important;color:#e6477b!important}
+.lyrics-box{background:#fff7fa!important}.lyrics-box p{color:#e6477b!important}.lyrics-box small{color:#999!important}
+.record-btn{background:#ed477d!important;border-color:#f8dce7!important;box-shadow:none!important}
+.timer{color:#333!important}.record-status,.tiny-note,.effect-status{color:#999!important}
+.effect-chip{background:#fff!important;color:#777!important;border:1px solid #eee!important}.effect-chip.active{background:#ed477d!important;color:#fff!important;border-color:#ed477d!important}
+#page-message .message-search{margin:15px 0!important}
+.message-conversations,.message-search-results{background:#fff!important}
+.message-conversation,.conversation-item,.message-thread-panel{background:#fff!important;color:#333!important;border-color:#eee!important}
+.message-thread{background:#fafafa!important}
+.message-send-form textarea{background:#f7f7f8!important;color:#333!important;border:1px solid #eee!important}
+.profile-xml-page{background:#fff!important}
+.profile-xml-page .profile-info-card{border-radius:12px!important;box-shadow:none!important}
+.profile-xml-page .profile-settings{background:#fff5f8!important;color:#e6477b!important;border-color:#f5d6e1!important}
+.profile-xml-page .profile-upload-btn{background:#fff!important;color:#e6477b!important;border:1px solid #f2d6e0!important}
+footer{padding-bottom:88px!important;color:#aaa!important;background:#fff!important}
+.toast{background:#333!important;color:#fff!important}
+.auth-backdrop{background:#0007!important}.auth-choice-sheet{background:#fff!important;color:#333!important}
+.account-drawer{background:#fff!important;color:#333!important;border-left:1px solid #eee!important}
+.drawer-link,.drawer-panel{background:#fff!important;color:#333!important;border-color:#eee!important}
+.drawer-panel input{background:#fafafa!important;color:#333!important;border-color:#ddd!important}
+.wallet-card{background:linear-gradient(110deg,#ef5a8c,#f49ab8)!important}
+@media(min-width:600px){body{padding:0!important}.app-shell{border:0!important;border-radius:0!important;min-height:100vh!important}}
+@media(max-width:380px){main{padding:0 11px!important}.moment-top{margin-left:-11px!important;margin-right:-11px!important;padding-left:12px!important;padding-right:12px!important}.home-promo-grid{gap:6px!important}.promo-tile{padding:8px 6px!important}}
