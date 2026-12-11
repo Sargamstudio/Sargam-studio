@@ -20,17 +20,32 @@
 <section class="hero"><div class="eyebrow">YOUR VOICE. YOUR STAGE.</div><h1>Feel the music.<br><span>Be the star.</span></h1><p>Sing your favourite melodies and share your moment.</p><button class="primary" data-tab="sing">🎤 Start singing <span>→</span></button><div class="hero-orb orb1"></div><div class="hero-orb orb2"></div></section>
 <nav class="tabs" aria-label="Main navigation"><button class="tab active" data-tab="moment"><span>⌂</span><small>Moment</small></button><button class="tab" data-tab="party"><span>♫</span><small>Party</small></button><button class="tab" data-tab="sing"><span>🎙</span><small>Sing</small></button><button class="tab" data-tab="message"><span>✉</span><small>Message</small></button><button class="tab" data-tab="me"><span>☺</span><small>Me</small></button></nav>
 <section class="page active" id="page-moment">
- <div class="home-welcome">Unlock more interesting features in Sargam Studio!</div>
- <div class="search hot-search"><span>⌕</span><input id="songSearch" placeholder="Hot Search: Search songs, singers..." aria-label="Search songs"></div>
- <div class="music-categories" role="tablist" aria-label="Song categories">
-  <button class="music-category active" data-music-category="Hot">🔥 Hot</button>
-  <button class="music-category" data-music-category="AI Tuner">AI Tuner</button>
-  <button class="music-category" data-music-category="Official">Official</button>
-  <button class="music-category" data-music-category="Original Songs">Original Songs</button>
+ <div class="moment-top">
+  <div class="moment-brand"><div><div class="eyebrow">SARGAM STUDIO</div><h1>Moment</h1></div><button class="moment-search-btn" id="momentSearchBtn" aria-label="Search songs">⌕</button></div>
+  <div class="moment-feed-tabs" role="tablist" aria-label="Moment feed">
+   <button class="moment-feed-tab active" data-feed="For You">For You</button><button class="moment-feed-tab" data-feed="Following">Following</button><button class="moment-feed-tab" data-feed="Popular">Popular</button>
+  </div>
  </div>
+ <div class="moment-welcome-card"><div><small>YOUR DAILY MUSIC SPACE</small><h2>Share your voice.<br>Feel the music.</h2><p>Discover songs and singers in Sargam Studio.</p><button class="moment-cta" id="momentStartSing">Start Singing <span>›</span></button></div><div class="moment-music-art">♫</div></div>
+ <div class="moment-quick-row">
+  <button class="moment-quick" data-go="sing"><span>🎤</span><b>Sing</b><small>Record a song</small></button>
+  <button class="moment-quick" data-go="party"><span>🎉</span><b>Party</b><small>Join a room</small></button>
+  <button class="moment-quick" data-go="me"><span>👤</span><b>My Profile</b><small>Your music</small></button>
+ </div>
+ <div class="section-head moment-section-head"><div><div class="eyebrow">FIND YOUR NEXT SONG</div><h2>Hot Search</h2></div><span class="moment-see-all">Explore</span></div>
+ <div class="search hot-search"><span>⌕</span><input id="songSearch" placeholder="Search songs, singers..." aria-label="Search songs"></div>
+ <div class="music-categories" role="tablist" aria-label="Song categories">
+  <button class="music-category active" data-music-category="Hot">🔥 Hot</button><button class="music-category" data-music-category="AI Tuner">AI Tuner</button><button class="music-category" data-music-category="Official">Official</button><button class="music-category" data-music-category="Original Songs">Original Songs</button>
+ </div>
+ <div class="section-head moment-section-head"><div><div class="eyebrow">SING ALONG</div><h2>Popular Songs</h2></div></div>
  <div class="song-list starmaker-song-list" id="homeSongs"></div>
- <div class="section-head spaced"><div><div class="eyebrow">COMMUNITY</div><h2>Voices to discover</h2></div></div>
- <div class="empty-card"><div class="empty-icon">✧</div><b>Your singing community starts here</b><p>Community posts and creators will appear here when the secure account system is connected.</p></div>
+ <div class="section-head spaced moment-section-head"><div><div class="eyebrow">MEET THE COMMUNITY</div><h2>Singers to discover</h2></div></div>
+ <div class="creator-strip">
+  <div class="creator-card"><div class="creator-avatar creator-one">🎙</div><b>New Voices</b><small>Discover talent</small></div>
+  <div class="creator-card"><div class="creator-avatar creator-two">🎵</div><b>Music Lovers</b><small>Share the vibe</small></div>
+  <div class="creator-card"><div class="creator-avatar creator-three">🎧</div><b>Daily Singers</b><small>Find your sound</small></div>
+ </div>
+ <div class="moment-community-note"><span>✦</span><div><b>Your music community is growing</b><small>Real creator posts and follows will appear here as social features are connected.</small></div></div>
 </section><section class="page" id="page-party">
  <div class="eyebrow">SARGAM COMMUNITY</div><h2>Party Rooms</h2>
  <p class="muted">Join singers, listen together and enjoy group singing.</p>
