@@ -7,12 +7,73 @@ function showTab(name){$$('.page').forEach(p=>p.classList.toggle('active',p.id==
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn').onclick=()=>showTab('profile');
 $('#songSearch').addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch').addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));$$('.chip').forEach(chip=>chip.addEventListener('click',()=>{$$('.chip').forEach(x=>x.classList.remove('selected'));chip.classList.add('selected');homeCategory=chip.textContent.trim();renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));renderSongs('#homeSongs');renderSongs('#discoverSongs');
 function setTimer(){const sec=Math.floor((Date.now()-started)/1000);$('#timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+
 let recordingsDb=null;
 function openRecordingsDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('SargamStudioLocal',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('recordings'))req.result.createObjectStore('recordings',{keyPath:'id'})};req.onsuccess=()=>{recordingsDb=req.result;resolve(recordingsDb)};req.onerror=()=>reject(req.error)})}
 function recordingsStore(mode='readonly'){return recordingsDb.transaction('recordings',mode).objectStore('recordings')}
-async function refreshSavedRecordings(){try{if(!recordingsDb)await openRecordingsDb();const rows=await new Promise((resolve,reject)=>{const q=recordingsStore().getAll();q.onsuccess=()=>resolve(q.result.sort((a,b)=>b.createdAt-a.createdAt));q.onerror=()=>reject(q.error)});const host=$('#savedRecordings');host.innerHTML='';if(!rows.length){host.innerHTML='<p class="tiny-note">No saved recordings yet. Record your voice and save it here.</p>';return}rows.forEach(item=>{const row=document.createElement('div');row.className='saved-record';const info=document.createElement('div');info.className='saved-record-info';const name=document.createElement('b');name.textContent=item.title||'My singing';const date=document.createElement('small');date.textContent=new Date(item.createdAt).toLocaleString();info.append(name,date);const play=document.createElement('button');play.className='secondary';play.textContent='▶';play.setAttribute('aria-label','Play saved recording');play.onclick=()=>loadSavedRecording(item);const del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this saved recording?'))return;await new Promise((resolve,reject)=>{const q=recordingsStore('readwrite').delete(item.id);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});refreshSavedRecordings()};row.append(info,play,del);host.append(row)})}catch(e){$('#savedRecordings').textContent='Local recording storage is unavailable in this browser.'}}
-async function saveCurrentRecording(){if(!latestRecordingBlob)return;try{if(!recordingsDb)await openRecordingsDb();const item={id:Date.now(),title:selected.title,createdAt:Date.now(),blob:latestRecordingBlob};await new Promise((resolve,reject)=>{const q=recordingsStore('readwrite').put(item);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});toast('Recording saved on this device.');refreshSavedRecordings()}catch(e){toast('Could not save recording on this device.')}}
-async function loadSavedRecording(item){if(audioUrl)URL.revokeObjectURL(audioUrl);latestRecordingBlob=item.blob;audioUrl=URL.createObjectURL(item.blob);$('#playback').src=audioUrl;$('#playback').hidden=false;$('#playBtn').disabled=false;$('#downloadBtn').disabled=false;$('#keepRecordingBtn').disabled=true;$('#recordStatus').textContent='Playing saved recording: '+(item.title||'My singing');buildEffectGraph();if(audioContext?.state==='suspended')await audioContext.resume();$('#playback').play()}
+async function refreshSavedRecordings(){
+ const host=$('#savedRecordings');host.innerHTML='';
+ try{
+  let rows=[];
+  if(supabaseClient&&currentUser){
+   const {data,error}=await supabaseClient.from('recordings').select('id,title,audio_path,mime_type,duration_seconds,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+   if(error)throw error;
+   rows=(data||[]).map(x=>({...x,cloud:true,createdAt:new Date(x.created_at).getTime()}));
+  }else{
+   if(!recordingsDb)await openRecordingsDb();
+   rows=await new Promise((resolve,reject)=>{const q=recordingsStore().getAll();q.onsuccess=()=>resolve(q.result.sort((a,b)=>b.createdAt-a.createdAt));q.onerror=()=>reject(q.error)});
+  }
+  if(!rows.length){host.innerHTML='<p class="tiny-note">No saved recordings yet. Record your voice and save it here.</p>';return}
+  rows.forEach(item=>{
+   const row=document.createElement('div');row.className='saved-record';
+   const info=document.createElement('div');info.className='saved-record-info';
+   const name=document.createElement('b');name.textContent=item.title||'My singing';
+   const date=document.createElement('small');date.textContent=(item.cloud?'Cloud · ':'This device · ')+new Date(item.createdAt).toLocaleString();
+   info.append(name,date);
+   const play=document.createElement('button');play.className='secondary';play.textContent='▶';play.setAttribute('aria-label','Play saved recording');play.onclick=()=>loadSavedRecording(item);
+   const del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this saved recording?'))return;try{
+    if(item.cloud){const {error:storageError}=await supabaseClient.storage.from('recordings').remove([item.audio_path]);if(storageError)throw storageError;const {error}=await supabaseClient.from('recordings').delete().eq('id',item.id).eq('user_id',currentUser.id);if(error)throw error}
+    else await new Promise((resolve,reject)=>{const q=recordingsStore('readwrite').delete(item.id);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});
+    if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}refreshSavedRecordings();toast('Recording deleted.');
+   }catch(e){toast('Delete failed: '+e.message)}};
+   row.append(info,play,del);host.append(row);
+  });
+ }catch(e){host.textContent='Could not load recordings: '+(e.message||'Please try again.')}
+}
+async function saveCurrentRecording(){
+ if(!latestRecordingBlob)return;
+ const title=selected.title||'My singing';
+ try{
+  if(supabaseClient&&currentUser){
+   const ext=latestRecordingBlob.type.includes('mp4')?'m4a':latestRecordingBlob.type.includes('ogg')?'ogg':latestRecordingBlob.type.includes('mpeg')?'mp3':'webm';
+   const filePath=currentUser.id+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString())+'.'+ext;
+   const {error:uploadError}=await supabaseClient.storage.from('recordings').upload(filePath,latestRecordingBlob,{contentType:latestRecordingBlob.type||'audio/webm',upsert:false});
+   if(uploadError)throw uploadError;
+   const {error:rowError}=await supabaseClient.from('recordings').insert({user_id:currentUser.id,title,audio_path:filePath,mime_type:latestRecordingBlob.type||'audio/webm',duration_seconds:Math.max(1,Math.round((Date.now()-started)/1000))});
+   if(rowError){await supabaseClient.storage.from('recordings').remove([filePath]);throw rowError}
+   toast('Recording saved securely to your account.');
+  }else{
+   if(!recordingsDb)await openRecordingsDb();
+   const item={id:Date.now(),title,createdAt:Date.now(),blob:latestRecordingBlob};
+   await new Promise((resolve,reject)=>{const q=recordingsStore('readwrite').put(item);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});
+   toast('Saved on this device. Sign in to sync it to your account.');
+  }
+  refreshSavedRecordings();
+ }catch(e){toast('Could not save: '+(e.message||'Please try again.'))}
+}
+async function loadSavedRecording(item){
+ try{
+  let blob=item.blob;
+  if(item.cloud){const {data,error}=await supabaseClient.storage.from('recordings').download(item.audio_path);if(error)throw error;blob=data}
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
+  latestRecordingBlob=blob;audioUrl=URL.createObjectURL(blob);$('#playback').src=audioUrl;$('#playback').hidden=false;$('#playBtn').disabled=false;$('#downloadBtn').disabled=false;$('#keepRecordingBtn').disabled=true;$('#recordStatus').textContent='Playing saved recording: '+(item.title||'My singing');
+  buildEffectGraph();if(audioContext?.state==='suspended')await audioContext.resume();$('#playback').play();
+ }catch(e){toast('Could not open recording: '+(e.message||'Please retry.'))}
+}
+$('#downloadBtn').onclick=()=>{if(!latestRecordingBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(latestRecordingBlob);a.download='sargam-studio-recording.webm';a.click()};
+$('#keepRecordingBtn').onclick=saveCurrentRecording;
+openRecordingsDb().then(refreshSavedRecordings).catch(()=>{$('#savedRecordings').textContent='Local recording storage is unavailable in this browser.'});
+
 
 $('#recordBtn').onclick=async()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Recording is not supported in this browser.');const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});latestRecordingBlob=blob;$('#keepRecordingBtn').disabled=false;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$('#playback').src=audioUrl;$('#playback').hidden=false;$('#playBtn').disabled=false;$('#downloadBtn').disabled=false;$('#recordStatus').textContent='Recording ready. Play it or save the audio.';stream.getTracks().forEach(t=>t.stop());$('#recordBtn').classList.remove('recording');$('#level').classList.remove('live');clearInterval(tick)};recorder.start();started=Date.now();setTimer();tick=setInterval(setTimer,500);$('#recordBtn').classList.add('recording');$('#level').classList.add('live');$('#recordStatus').textContent='Recording… tap the mic to finish'}catch(e){toast(e.message==='Recording is not supported in this browser.'?e.message:'Microphone permission is needed. Allow it in browser settings and use HTTPS.')}};
 let audioContext=null,mediaSource=null,effectNodes=[],activeEffect='normal';
