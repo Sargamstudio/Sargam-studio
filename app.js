@@ -59,7 +59,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120)}
+function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120)}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -67,7 +67,7 @@ renderSongs('#homeSongs');renderSongs('#discoverSongs');
 
 $('#momentSearchBtn')?.addEventListener('click',()=>{$('#songSearch')?.focus();$('#songSearch')?.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#momentStartSing')?.addEventListener('click',()=>showTab('sing'));
-$('[data-go]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.go)));
+$$('[data-go]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.go)));
 async function submitContentReport(userId,postId=null){
  if(!currentUser||!supabaseClient){openAuth('login');return}
  const reason=(prompt('Report reason: spam, harassment, hate, impersonation, copyright, or other','spam')||'').trim().toLowerCase();
@@ -162,7 +162,7 @@ $('#publishMomentBtn')?.addEventListener('click',async()=>{
  button.disabled=false;if(error){toast(error.message);return}input.value='';toast('Your moment was posted!');refreshMomentPosts();
 });
 $('#refreshMomentsBtn')?.addEventListener('click',refreshMomentPosts);
-$('[data-feed]').forEach(btn=>btn.addEventListener('click',()=>{$('[data-feed]').forEach(x=>x.classList.toggle('active',x===btn));activeMomentFeed=btn.dataset.feed;refreshMomentPosts()}));
+$$('[data-feed]').forEach(btn=>btn.addEventListener('click',()=>{$$('[data-feed]').forEach(x=>x.classList.toggle('active',x===btn));activeMomentFeed=btn.dataset.feed;refreshMomentPosts()}));
 
 
 
@@ -451,7 +451,7 @@ async function refreshAdminReports(){
 }
 $('#openAdminPanel')?.addEventListener('click',()=>{$('#adminPanel').hidden=false;refreshAdminReports();$('#adminPanel').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#refreshAdminReports')?.addEventListener('click',refreshAdminReports);
-$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>{const rupees=Number(btn.dataset.recharge);$('#paymentNote').textContent='₹'+rupees+' = '+rupees+' coins. Payment gateway is not connected yet, so no money has been charged and no coins were added.';toast('Recharge will be enabled after secure payment setup.')}));
+$$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>{const rupees=Number(btn.dataset.recharge);$('#paymentNote').textContent='₹'+rupees+' = '+rupees+' coins. Payment gateway is not connected yet, so no money has been charged and no coins were added.';toast('Recharge will be enabled after secure payment setup.')}));
 
 function authConfigured(){return !!(window.SARGAM_CONFIG?.supabaseUrl&&window.SARGAM_CONFIG?.supabaseAnonKey&&window.supabase?.createClient)}
 function openAuth(mode='login'){$('#authBackdrop').classList.add('open');$('#authChoiceActions').hidden=false;$('#authDetail').hidden=true;$('#authTitle').textContent='Enjoy all features after log in.';applyAppLanguage();$('#authDetailMessage').textContent='';if(mode!=='login')showAuthDetails(mode)}
