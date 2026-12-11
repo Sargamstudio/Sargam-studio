@@ -80,22 +80,27 @@ async function refreshMomentPosts(){
   return;
  }
  if(composer)composer.disabled=false;if(publish)publish.disabled=false;
+ let followedIds=null;
  if(activeMomentFeed==='Following'){
-  host.innerHTML='<div class="empty-card"><div class="empty-icon">♡</div><b>Your following feed is ready</b><p>Follow singers to see their moments here. Singer discovery and follow controls are coming next.</p></div>';return;
+  const {data:followRows,error:followError}=await supabaseClient.from('singer_follows').select('following_id').eq('follower_id',currentUser.id);
+  if(followError)throw followError;
+  followedIds=(followRows||[]).map(x=>x.following_id);
+  if(!followedIds.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♡</div><b>You are not following anyone yet</b><p>Discover singers above and tap Follow to see their moments here.</p></div>';return}
  }
  host.innerHTML='<div class="empty-card"><b>Loading moments…</b></div>';
  try{
   const {data:posts,error}=await supabaseClient.from('moment_posts').select('id,user_id,author_name,caption,created_at').order('created_at',{ascending:false}).limit(40);
   if(error)throw error;
-  if(!posts?.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♫</div><b>No moments yet</b><p>Be the first singer to share a moment with the community.</p></div>';return}
-  const ids=posts.map(p=>p.id);
+  const visiblePosts=followedIds?posts.filter(p=>followedIds.includes(p.user_id)):posts;
+  if(!visiblePosts?.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♫</div><b>No moments yet</b><p>Be the first singer to share a moment with the community.</p></div>';return}
+  const ids=visiblePosts.map(p=>p.id);
   const [{data:likes,error:likesError},{data:comments,error:commentsError}]=await Promise.all([
    supabaseClient.from('moment_post_likes').select('post_id,user_id').in('post_id',ids),
    supabaseClient.from('moment_post_comments').select('id,post_id,user_id,author_name,body,created_at').in('post_id',ids).order('created_at',{ascending:true})
   ]);
   if(likesError)throw likesError;if(commentsError)throw commentsError;
   const likeRows=likes||[],commentRows=comments||[];
-  const rows=posts.map(post=>({...post,likes:likeRows.filter(x=>x.post_id===post.id),comments:commentRows.filter(x=>x.post_id===post.id)}));
+  const rows=visiblePosts.map(post=>({...post,likes:likeRows.filter(x=>x.post_id===post.id),comments:commentRows.filter(x=>x.post_id===post.id)}));
   if(activeMomentFeed==='Popular')rows.sort((a,b)=>b.likes.length-a.likes.length||new Date(b.created_at)-new Date(a.created_at));
   host.innerHTML='';
   rows.forEach(post=>{
@@ -383,8 +388,52 @@ function updateProfile(user){
  $('#drawerGuestNote').textContent=user?'Signed in as '+identifier:'Sign in to edit your account and sync your wallet.';
  $('#editDisplayName').value=user?.user_metadata?.display_name||'';
  $('#profileFollowers').textContent='0';$('#profileFollowing').textContent='0';$('#profileSongCount').textContent='…';
- if(typeof refreshSavedRecordings==='function')refreshSavedRecordings();if(typeof refreshWallet==='function')refreshWallet();refreshProfileSongStats();refreshMomentPosts();
+ if(typeof refreshSavedRecordings==='function')refreshSavedRecordings();if(typeof refreshWallet==='function')refreshWallet();refreshProfileSongStats();refreshMomentPosts();refreshSingerStats();refreshSingerDiscovery();
 }
+async function refreshSingerStats(){
+ if(!currentUser||!supabaseClient){$('#profileFollowers').textContent='0';$('#profileFollowing').textContent='0';return}
+ try{
+  const [followers,following]=await Promise.all([
+   supabaseClient.from('singer_follows').select('follower_id',{count:'exact',head:true}).eq('following_id',currentUser.id),
+   supabaseClient.from('singer_follows').select('following_id',{count:'exact',head:true}).eq('follower_id',currentUser.id)
+  ]);
+  if(followers.error||following.error)throw followers.error||following.error;
+  $('#profileFollowers').textContent=String(followers.count||0);$('#profileFollowing').textContent=String(following.count||0);
+ }catch(e){console.warn('Singer stats unavailable',e)}
+}
+let singerSearchTimer=null;
+async function refreshSingerDiscovery(query=''){
+ const host=$('#singerDiscoveryList');if(!host)return;
+ if(!currentUser||!supabaseClient){host.innerHTML='<div class="empty-card"><b>Sign in to discover singers</b><p>Find singers and follow them to build your music community.</p><button class="primary" id="singerSignInBtn" type="button">Sign in</button></div>';$('#singerSignInBtn')?.addEventListener('click',()=>openAuth('login'));return}
+ host.innerHTML='<div class="empty-card">Finding singers…</div>';
+ try{
+  let request=supabaseClient.from('singer_profiles').select('user_id,display_name,username').neq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(40);
+  const term=query.trim();if(term)request=request.ilike('display_name','%'+term.replace(/[,%()]/g,'')+'%');
+  const {data:profiles,error}=await request;if(error)throw error;
+  if(!profiles?.length){host.innerHTML='<div class="empty-card"><b>No singers found</b><p>Try another name. Invite friends to join Sargam Studio.</p></div>';return}
+  const ids=profiles.map(p=>p.user_id);
+  const [{data:following,error:followError},{data:counts,error:countError}]=await Promise.all([
+   supabaseClient.from('singer_follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',ids),
+   supabaseClient.from('singer_follows').select('following_id').in('following_id',ids)
+  ]);
+  if(followError)throw followError;if(countError)throw countError;
+  host.innerHTML='';
+  profiles.forEach(profile=>{
+   const card=document.createElement('article');card.className='singer-discovery-card';
+   const avatar=document.createElement('div');avatar.className='singer-discovery-avatar';avatar.textContent=(profile.display_name||'S').trim().charAt(0).toUpperCase();
+   const details=document.createElement('div');details.className='singer-discovery-details';
+   const name=document.createElement('b');name.textContent=profile.display_name||'Singer';
+   const handle=document.createElement('small');handle.textContent='@'+(profile.username||'singer');
+   const followerCount=document.createElement('small');followerCount.textContent=(counts||[]).filter(x=>x.following_id===profile.user_id).length+' followers';
+   details.append(name,handle,followerCount);
+   const isFollowing=(following||[]).some(x=>x.following_id===profile.user_id);
+   const btn=document.createElement('button');btn.type='button';btn.className='singer-follow-btn'+(isFollowing?' following':'');btn.textContent=isFollowing?'Following':'＋ Follow';
+   btn.onclick=async()=>{btn.disabled=true;const result=isFollowing?await supabaseClient.from('singer_follows').delete().eq('follower_id',currentUser.id).eq('following_id',profile.user_id):await supabaseClient.from('singer_follows').insert({follower_id:currentUser.id,following_id:profile.user_id});if(result.error){toast(result.error.message);btn.disabled=false;return}refreshSingerDiscovery($('#singerSearch')?.value||'');refreshSingerStats()};
+   card.append(avatar,details,btn);host.append(card);
+  });
+ }catch(error){console.error('Singer discovery error',error);host.innerHTML='<div class="empty-card"><b>Could not load singers</b><p>'+String(error.message||'Please try again.')+'</p></div>'}
+}
+$('#singerSearch')?.addEventListener('input',e=>{clearTimeout(singerSearchTimer);const value=e.target.value;singerSearchTimer=setTimeout(()=>refreshSingerDiscovery(value),250)});
 async function refreshProfileSongStats(){
  const countEl=$('#profileSongCount'),preview=$('#profileSongPreview');if(!countEl)return;
  if(!currentUser||!supabaseClient){countEl.textContent='0';preview.innerHTML='<p class="tiny-note">Sign in and save a recording to build your song list.</p>';return}
