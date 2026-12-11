@@ -16,13 +16,13 @@ const languageDict={
  Punjabi:{welcome:'Sargam Studio ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ!',search:'ਗੀਤ ਅਤੇ ਗਾਇਕ ਲੱਭੋ...',hot:'ਪ੍ਰਸਿੱਧ',tuner:'AI ਟਿਊਨਰ',official:'ਆਫ਼ਿਸ਼ਲ',original:'ਅਸਲ ਗੀਤ',discover:'ਖੋਜੋ',sing:'ਗਾਓ',activity:'ਗਤੀਵਿਧੀ',profile:'ਪ੍ਰੋਫ਼ਾਈਲ',login:'ਸਾਰੀਆਂ ਸਹੂਲਤਾਂ ਲਈ ਲਾਗਇਨ ਕਰੋ',google:'Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ',facebook:'Facebook ਨਾਲ ਜਾਰੀ ਰੱਖੋ',email:'ਈਮੇਲ ਵਰਤੋ',phone:'ਮੋਬਾਈਲ ਨੰਬਰ ਵਰਤੋ',started:'ਸ਼ੁਰੂ ਕਰੋ'}
 };
 function applyAppLanguage(){
- const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'["English"]');
+ const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'["Hindi"]');
  const lang=saved[0]||'English',d=languageDict[lang]||{};
  const set=(sel,val)=>{const el=$(sel);if(el&&val)el.textContent=val};
  set('.home-welcome',d.welcome||'Unlock more interesting features in Sargam Studio!');
  const search=$('#songSearch');if(search)search.placeholder=d.search||'Hot Search: Search songs, singers...';
  const cats=$$('.music-category');['hot','tuner','official','original'].forEach((k,i)=>{if(cats[i])cats[i].textContent=['🔥 ','','', ''][i]+(d[k]||['Hot','AI Tuner','Official','Original Songs'][i])});
- const nav=$$('.tab');const navKeys=['discover','sing','activity','profile'];nav.forEach((el,i)=>{if(d[navKeys[i]]){const t=el.querySelector('.tab-label');if(t)t.textContent=d[navKeys[i]]}});
+ const nav=$('.tab');const navKeys=['moment','party','sing','message','profile'];nav.forEach((el,i)=>{const t=el.querySelector('small');if(t&&d[navKeys[i]])t.textContent=d[navKeys[i]]});
  const title=$('#authTitle');if(title&&d.login)title.textContent=d.login;
  const labels=[['#googleLogin',d.google],['#facebookLogin',d.facebook],['#emailLogin',d.email],['#phoneLogin',d.phone],['#languageStart',d.started]];
  labels.forEach(([s,v])=>{const el=$(s);if(el&&v){const icon=el.querySelector('span');el.textContent=v;if(icon)el.prepend(icon)}});
@@ -58,7 +58,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations()}
+function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120)}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -378,10 +378,6 @@ function buildEffectGraph(){
 }
 $$('.effect-chip').forEach(btn=>btn.addEventListener('click',async()=>{activeEffect=btn.dataset.effect;$$('.effect-chip').forEach(x=>x.classList.toggle('active',x===btn));if(audioUrl){buildEffectGraph();if(audioContext?.state==='suspended')await audioContext.resume()}else{$('#effectStatus').textContent='Effect selected. Record a voice, then press Play to hear it.'}}));
 $('#playBtn').onclick=async()=>{if(!audioUrl)return;buildEffectGraph();if(audioContext?.state==='suspended')await audioContext.resume();$('#playback').play()};
-$('#downloadBtn').onclick=()=>{if(!latestRecordingBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(latestRecordingBlob);a.download='sargam-studio-recording.webm';a.click()};
-$('#keepRecordingBtn').onclick=saveCurrentRecording;
-openRecordingsDb().then(refreshSavedRecordings).catch(()=>{$('#savedRecordings').textContent='Local recording storage is unavailable in this browser.'});
-
 function openDrawer(){ $('#drawerBackdrop').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true');refreshWallet() }
 function closeDrawer(){ $('#drawerBackdrop').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false') }
 $('#menuBtn').onclick=openDrawer;$('#drawerClose').onclick=closeDrawer;
@@ -625,7 +621,7 @@ $('#messageBackBtn')?.addEventListener('click',()=>{activeMessageUser=null;$('#m
 
 async function initAuth(){if(!authConfigured()){updateProfile(null);return}try{supabaseClient=window.supabase.createClient(window.SARGAM_CONFIG.supabaseUrl,window.SARGAM_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;updateProfile(data.session?.user||null);if(data.session?.user)setupMessageRealtime();supabaseClient.auth.onAuthStateChange((event,session)=>{updateProfile(session?.user||null);if(session?.user)setupMessageRealtime();else if(messageRealtimeChannel){supabaseClient.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null;activeMessageUser=null;}if(event==='PASSWORD_RECOVERY'){openAuth('recovery');$('#authMessage').textContent='Enter a new password for your account.';return}if(session?.user&&event!=='PASSWORD_RECOVERY'){closeAuth();if(event==='SIGNED_IN'){showTab('profile');refreshPartyRooms()}}})}catch(e){console.error('Auth initialization failed',e);toast('Account service could not connect. Please try again later.')}}
 
-$('#profileSettingsBtn').onclick=()=>{if(currentUser){$('#drawerBackdrop').hidden=false;refreshWallet()}else openAuth('login')};$('#viewMyRecordings').onclick=()=>showTab('recordings');
+$('#profileSettingsBtn').onclick=()=>{if(currentUser){openDrawer();showDrawerPanel('profile')}else openAuth('login')};$('#viewMyRecordings').onclick=()=>{showTab('sing');setTimeout(()=>$('#savedRecordings')?.scrollIntoView({behavior:'smooth',block:'center'}),120)};
 $('#signupBtn').onclick=()=>{if(!authConfigured()){toast('Supabase connection is missing from this app build.');return}openAuth('login')};
 $('#emailLogin').onclick=()=>showAuthDetails('login','email');
 $('#phoneLogin').onclick=()=>showAuthDetails('login','phone');
