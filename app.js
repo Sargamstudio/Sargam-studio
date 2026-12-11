@@ -247,14 +247,14 @@ async function handlePartySignal(payload){
   }
  }catch(e){const status=$('#partyLiveStatus');if(status)status.textContent='Could not connect one singer: '+(e.message||'network issue');showAppError('Party audio connection failed',e)}
 }
-async function openPartyLive(roomId,roomCode,roomName,hostId=null){
+async function openPartyLive(roomId,roomCode,roomName,hostId=null,roomMode='multi'){
  if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to use live mic.');return}
  if(!window.RTCPeerConnection){toast('Live party audio is not supported in this browser.');return}
  if(activeParty?.roomId===roomId)return;
  if(activeParty)await leavePartyLive();
  try{
   $('#partyLivePanel').hidden=false;$('#partyLiveTitle').textContent=roomName||'Sargam Party';$('#partyLiveRoomCode').textContent=roomCode||'000000';$('#partyLiveStatus').textContent='Joining as listener…';
-  partyMuted=true;activeParty={roomId,roomCode,roomName,hostId};partySongQueue=[];renderPartySongQueue();renderPartyRoomMode('multi',false);
+  partyMuted=true;activeParty={roomId,roomCode,roomName,hostId};partySongQueue=[];renderPartySongQueue();renderPartyRoomMode(roomMode,false);
   $('#partyMicToggle').textContent='🎤';$('#partyMicToggle').setAttribute('aria-label','Request microphone');$('#partyMicToggle').classList.remove('muted');
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
@@ -292,7 +292,7 @@ async function refreshPartyRooms(){
  if(!supabaseClient||!currentUser){host.innerHTML='<div class="empty-card"><div class="empty-icon">🔒</div><b>Sign in to use Party Rooms</b><p>Create an account or sign in, then create a room or join with a code.</p><button class="primary" id="partySignInBtn">Sign in</button></div>';$('#partySignInBtn')?.addEventListener('click',()=>openAuth('login'));return}
  host.innerHTML='<div class="empty-card"><b>Loading rooms…</b></div>';
  try{
-  const {data:rooms,error}=await supabaseClient.from('party_rooms').select('id,room_code,host_id,room_name,status,max_members,room_level,room_points,created_at').eq('status','open').order('created_at',{ascending:false}).limit(30);
+  const {data:rooms,error}=await supabaseClient.from('party_rooms').select('id,room_code,host_id,room_name,status,max_members,room_level,room_points,room_mode,created_at').eq('status','open').order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   if(!rooms?.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♫</div><b>No open rooms yet</b><p>Create the first Sargam Party and invite your friends.</p></div>';return}
   const ids=rooms.map(r=>r.id);
@@ -314,14 +314,14 @@ async function refreshPartyRooms(){
    const action=document.createElement('button');action.className=joined?'secondary':'primary';action.textContent=joined?'Leave room':'Join room';
    action.addEventListener('click',async()=>{action.disabled=true;try{if(joined){const {error}=await supabaseClient.from('party_room_members').delete().eq('room_id',room.id).eq('user_id',currentUser.id);if(error)throw error;toast('You left the room.')}else{const {error}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(error)throw error;toast('You joined '+room.room_name+'.')}refreshPartyRooms()}catch(e){showAppError('Could not update room membership',e);action.disabled=false}});
    actions.append(action);
-   if(joined){const live=document.createElement('button');live.className='primary';live.textContent='🎙 Enter Live Mic';live.addEventListener('click',()=>openPartyLive(room.id,room.room_code,room.room_name,room.host_id));actions.append(live)}
+   if(joined){const live=document.createElement('button');live.className='primary';live.textContent='🎙 Enter Live Mic';live.addEventListener('click',()=>openPartyLive(room.id,room.room_code,room.room_name,room.host_id,room.room_mode));actions.append(live)}
    if(room.host_id===currentUser.id){const close=document.createElement('button');close.className='text-btn';close.textContent='Close room';close.addEventListener('click',async()=>{const {error}=await supabaseClient.from('party_rooms').update({status:'closed'}).eq('id',room.id).eq('host_id',currentUser.id);if(error){toast(error.message);return}toast('Party room closed.');refreshPartyRooms()});actions.append(close)}
    card.append(top,code,actions);host.append(card);
   });
  }catch(e){host.innerHTML='';const card=document.createElement('div');card.className='empty-card app-error-card';const title=document.createElement('b');title.textContent='Could not load party rooms';const detail=document.createElement('p');detail.textContent=String(e.message||e);const retry=document.createElement('button');retry.className='secondary';retry.textContent='Try again';retry.addEventListener('click',refreshPartyRooms);card.append(title,detail,retry);host.append(card);showAppError('Party rooms could not load',e)}
 }
 $('#createPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to create a party.');return}const roomName=(prompt('Enter your party room name:','Sargam Party')||'').trim().slice(0,50);if(!roomName)return;const levelInput=prompt('Choose Party Room level (0 to 50):','0');if(levelInput===null)return;const roomLevel=Number(levelInput);if(!Number.isInteger(roomLevel)||roomLevel<0||roomLevel>50){toast('Room level must be a whole number from 0 to 50.','error');return}try{const {data:room,error}=await supabaseClient.from('party_rooms').insert({host_id:currentUser.id,room_name:roomName,room_level:roomLevel,max_members:100}).select('id,room_code').single();if(error)throw error;const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'host'});if(joinError)throw joinError;await refreshPartyRooms();alert('Your party is ready! Share this room code: '+room.room_code);toast('Party room created.');openPartyLive(room.id,room.room_code,roomName,currentUser.id)}catch(e){showAppError('Could not create party',e)}});
-$('#joinPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to join a party.');return}const code=(prompt('Enter the 6-digit numeric room ID:')||'').trim();if(!code)return;if(!/^\d{6}$/.test(code)){toast('Room ID must contain exactly 6 numbers.','error');return}try{const {data:room,error}=await supabaseClient.from('party_rooms').select('id,room_name,host_id').eq('room_code',code).eq('status','open').maybeSingle();if(error)throw error;if(!room)throw new Error('Room not found. Check the code and try again.');const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(joinError&&joinError.code!=='23505')throw joinError;toast('Joined '+room.room_name+'.');refreshPartyRooms();openPartyLive(room.id,code,room.room_name,room.host_id)}catch(e){showAppError('Could not join party room',e)}});
+$('#joinPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to join a party.');return}const code=(prompt('Enter the 6-digit numeric room ID:')||'').trim();if(!code)return;if(!/^\d{6}$/.test(code)){toast('Room ID must contain exactly 6 numbers.','error');return}try{const {data:room,error}=await supabaseClient.from('party_rooms').select('id,room_name,host_id,room_mode').eq('room_code',code).eq('status','open').maybeSingle();if(error)throw error;if(!room)throw new Error('Room not found. Check the code and try again.');const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(joinError&&joinError.code!=='23505')throw joinError;toast('Joined '+room.room_name+'.');refreshPartyRooms();openPartyLive(room.id,code,room.room_name,room.host_id,room.room_mode)}catch(e){showAppError('Could not join party room',e)}});
 $('#refreshPartyBtn')?.addEventListener('click',refreshPartyRooms);
 
 function setTimer(){const sec=Math.floor((Date.now()-started)/1000);$('#timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
@@ -887,7 +887,10 @@ function renderPartyRoomMode(mode,broadcast=true){
  document.querySelectorAll('[data-party-mode]').forEach(button=>button.classList.toggle('active',button.dataset.partyMode===partyRoomMode));
  const hint=$('#partyModeHint');if(hint)hint.textContent=partyRoomMode==='solo'?'Solo performance mode · one singer at a time':'Sing together with up to 8 live mics';
  const grid=$('#partySeatGrid');if(grid)grid.classList.toggle('solo-mode',partyRoomMode==='solo');
- if(broadcast&&partyChannel)partyChannel.send({type:'broadcast',event:'party_mode',payload:{mode:partyRoomMode,by:currentUser?.id}});
+ if(broadcast&&partyChannel){
+  partyChannel.send({type:'broadcast',event:'party_mode',payload:{mode:partyRoomMode,by:currentUser?.id}});
+  if(activeParty?.hostId===currentUser?.id)supabaseClient.from('party_rooms').update({room_mode:partyRoomMode}).eq('id',activeParty.roomId).eq('host_id',currentUser.id).then(({error})=>{if(error)showAppError('Room mode could not be saved',error)});
+ }
 }
 document.querySelectorAll('[data-party-mode]').forEach(button=>button.addEventListener('click',()=>{
  if(!activeParty){toast('Join a Party Room first.');return}
