@@ -65,6 +65,12 @@ $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab
 $('#songSearch').addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch').addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
 renderSongs('#homeSongs');renderSongs('#discoverSongs');
+
+$('#momentSearchBtn')?.addEventListener('click',()=>{$('#songSearch')?.focus();$('#songSearch')?.scrollIntoView({behavior:'smooth',block:'center'})});
+$('#momentStartSing')?.addEventListener('click',()=>showTab('sing'));
+$('[data-go]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.go)));
+$('[data-feed]').forEach(btn=>btn.addEventListener('click',()=>{$('[data-feed]').forEach(x=>x.classList.toggle('active',x===btn));if(btn.dataset.feed!=='For You')toast(btn.dataset.feed+' feed will be available when community posts are connected.')}));
+
 function setTimer(){const sec=Math.floor((Date.now()-started)/1000);$('#timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 
 let recordingsDb=null;
