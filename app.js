@@ -248,7 +248,8 @@ async function syncPartyPeers(){
  if(!partyChannel||!currentUser)return;
  const everyone=Object.values(partyChannel.presenceState()).flat().filter(x=>x?.user_id);
  const requested=everyone.filter(x=>x.speakerRequested).sort((a,b)=>String(a.speakerRequestedAt||a.joined_at||'').localeCompare(String(b.speakerRequestedAt||b.joined_at||'')));
- const activeSpeakers=requested.slice(0,8).map(x=>x.user_id),activeSet=new Set(activeSpeakers),presentIds=new Set(everyone.map(x=>x.user_id));
+ const micLimit=partyRoomMode==='solo'?1:9;
+ const activeSpeakers=requested.slice(0,micLimit).map(x=>x.user_id),activeSet=new Set(activeSpeakers),presentIds=new Set(everyone.map(x=>x.user_id));
  const amSpeaker=activeSet.has(currentUser.id);
  if(partyLocalStream)partyLocalStream.getAudioTracks().forEach(track=>track.enabled=amSpeaker&&!partyMuted);
  const targets=amSpeaker?[...presentIds].filter(id=>id!==currentUser.id):activeSpeakers.filter(id=>id!==currentUser.id);
@@ -256,7 +257,7 @@ async function syncPartyPeers(){
  for(const id of targets)if(currentUser.id.localeCompare(id)<0&&!partyPeers.has(id))try{await createPartyPeer(id,true)}catch(e){showAppError('Party audio connection failed',e)}
  updatePartyPeople();
  const status=$('#partyLiveStatus');
- if(status){const waiting=everyone.filter(x=>x.speakerRequested&&!activeSet.has(x.user_id)).length;status.textContent='Members: '+everyone.length+'/100 · Live mics: '+activeSpeakers.length+'/8 · Listeners: '+(everyone.length-activeSpeakers.length)+(waiting?' · '+waiting+' waiting for a mic':'')+(amSpeaker?' · You are on mic':' · You are listening');}
+ if(status){const waiting=everyone.filter(x=>x.speakerRequested&&!activeSet.has(x.user_id)).length;const memberLimit=Number(activeParty?.maxMembers||80);status.textContent='Members: '+everyone.length+'/'+memberLimit+' · Live mics: '+activeSpeakers.length+'/'+micLimit+' · Listeners: '+(everyone.length-activeSpeakers.length-waiting)+(waiting?' · '+waiting+' waiting for a mic':'')+(amSpeaker?' · You are on mic':' · You are listening');}
 }
 async function handlePartySignal(payload){
  if(!payload||payload.to!==currentUser?.id||!activeParty)return;
@@ -283,7 +284,7 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null,roomMode='mult
  if(activeParty)await leavePartyLive();
  try{
   $('#partyLivePanel').hidden=false;$('#partyLiveTitle').textContent=roomName||'Sargam Party';$('#partyLiveRoomCode').textContent=roomCode||'000000';$('#partyLiveStatus').textContent='Joining as listener…';
-  partyMuted=true;const {data:roomRules,error:rulesError}=await supabaseClient.from('party_rooms').select('sing_policy,room_photo_url').eq('id',roomId).single();if(rulesError)throw rulesError;activeParty={roomId,roomCode,roomName,hostId,memberRole,singPolicy:roomRules?.sing_policy||'anyone',roomPhotoUrl:roomRules?.room_photo_url||null};const roomAvatar=$('#partyRoomOwnerAvatar');if(roomAvatar){roomAvatar.style.backgroundImage=roomRules?.room_photo_url?'url("'+roomRules.room_photo_url.replace(/"/g,'%22')+'")':'';roomAvatar.style.backgroundSize='cover';roomAvatar.style.backgroundPosition='center';roomAvatar.textContent=roomRules?.room_photo_url?'':'♫'}partySongQueue=[];renderPartySongQueue();renderPartyRoomMode(roomMode,false);
+  partyMuted=true;const {data:roomRules,error:rulesError}=await supabaseClient.from('party_rooms').select('sing_policy,room_photo_url,max_members').eq('id',roomId).single();if(rulesError)throw rulesError;activeParty={roomId,roomCode,roomName,hostId,memberRole,singPolicy:roomRules?.sing_policy||'anyone',roomPhotoUrl:roomRules?.room_photo_url||null,maxMembers:Number(roomRules?.max_members||80)};const roomAvatar=$('#partyRoomOwnerAvatar');if(roomAvatar){roomAvatar.style.backgroundImage=roomRules?.room_photo_url?'url("'+roomRules.room_photo_url.replace(/"/g,'%22')+'")':'';roomAvatar.style.backgroundSize='cover';roomAvatar.style.backgroundPosition='center';roomAvatar.textContent=roomRules?.room_photo_url?'':'♫'}partySongQueue=[];renderPartySongQueue();renderPartyRoomMode(roomMode,false);
   $('#partyMicToggle').textContent='🎤';$('#partyMicToggle').setAttribute('aria-label','Request microphone');$('#partyMicToggle').classList.remove('muted');
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
@@ -1024,6 +1025,7 @@ function renderPartyRoomMode(mode,broadcast=true){
  document.querySelectorAll('[data-party-mode]').forEach(button=>button.classList.toggle('active',button.dataset.partyMode===partyRoomMode));
  const hint=$('#partyModeHint');if(hint)hint.textContent=partyRoomMode==='solo'?'Solo performance mode · one singer at a time':'Sing together with up to 9 live mics';
  const grid=$('#partySeatGrid');if(grid)grid.classList.toggle('solo-mode',partyRoomMode==='solo');
+ if(partyChannel)syncPartyPeers();
  if(broadcast&&partyChannel){
   partyChannel.send({type:'broadcast',event:'party_mode',payload:{mode:partyRoomMode,by:currentUser?.id}});
   if(activeParty?.hostId===currentUser?.id||activeParty?.memberRole==='co_owner'){
