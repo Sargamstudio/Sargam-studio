@@ -25,6 +25,8 @@ jobs:
           node-version: 22
       - name: Check app syntax
         run: node --check app.js
+      - name: Check navigation and UI wiring
+        run: node scripts/check-ui.js
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
