@@ -60,4 +60,19 @@ if (!authSubmit.includes("$('#authDetailMessage').textContent=err.message")) {
   console.error('Authentication errors must be visible in the open auth form.');
   process.exit(1);
 }
+const peerSyncStart = app.indexOf('async function syncPartyPeers');
+const peerSyncEnd = app.indexOf('async function handlePartySignal', peerSyncStart);
+const peerSync = app.slice(peerSyncStart, peerSyncEnd);
+const modeRenderStart = app.indexOf('function renderPartyRoomMode');
+const modeRenderEnd = app.indexOf("document.querySelectorAll('[data-party-mode]')", modeRenderStart);
+const modeRender = app.slice(modeRenderStart, modeRenderEnd);
+if (!peerSync.includes("const micLimit=partyRoomMode==='solo'?1:9") ||
+    !peerSync.includes('requested.slice(0,micLimit)') ||
+    !peerSync.includes("activeSpeakers.length+'/'+micLimit") ||
+    !modeRender.includes('syncPartyPeers()') ||
+    peerSync.includes('requested.slice(0,8)') ||
+    peerSync.includes("everyone.length+'/100")) {
+  console.error('Party Room mic seats must follow Solo (1) / Multi (9) mode, and mode changes must resync live audio.');
+  process.exit(1);
+}
 console.log('Sargam UI checks passed: unique IDs, navigation routes, drawer panels, core controls, language dictionaries, OAuth/phone OTP wiring, visible consent and auth feedback.');
