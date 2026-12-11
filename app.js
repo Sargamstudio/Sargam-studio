@@ -2,7 +2,8 @@
 const songs=[{title:'Morning Raag',artist:'Sargam Studio',tag:'Hot',count:'1.2k',badge:'Points'},{title:'Acoustic Feel',artist:'Sargam Studio',tag:'Hot',count:'850',badge:'Points'},{title:'Easy Melody',artist:'Sargam Studio',tag:'Hot',count:'620',badge:'Points'},{title:'Sunrise Harmony',artist:'Sargam Studio',tag:'Official',count:'430',badge:'Points'},{title:'Original Vocal Practice',artist:'Sargam Studio',tag:'Original Songs',count:'120',badge:'Original'}];
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];let selected=songs[0],recorder=null,chunks=[],audioUrl=null,latestRecordingBlob=null,started=0,tick=null,authMode='login',authMethod='email',supabaseClient=null,currentUser=null,otpPending=false;
 const authRedirectUrl=()=>'https://sargamstudio.github.io/Sargam-studio/';
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+function toast(t){const el=$('#toast');if(!el)return;el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+function readSavedLanguages(){try{const value=JSON.parse(localStorage.getItem('sargamLanguages')||'null');return Array.isArray(value)?value:[]}catch{return []}}
 /* Full-screen first launch language chooser and interface translations */
 const languageScreen=$('#languageScreen');
 const languageDict={
@@ -16,7 +17,7 @@ const languageDict={
  Punjabi:{welcome:'Sargam Studio ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ!',search:'ਗੀਤ ਅਤੇ ਗਾਇਕ ਲੱਭੋ...',hot:'ਪ੍ਰਸਿੱਧ',tuner:'AI ਟਿਊਨਰ',official:'ਆਫ਼ਿਸ਼ਲ',original:'ਅਸਲ ਗੀਤ',discover:'ਖੋਜੋ',sing:'ਗਾਓ',activity:'ਗਤੀਵਿਧੀ',profile:'ਪ੍ਰੋਫ਼ਾਈਲ',login:'ਸਾਰੀਆਂ ਸਹੂਲਤਾਂ ਲਈ ਲਾਗਇਨ ਕਰੋ',google:'Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ',facebook:'Facebook ਨਾਲ ਜਾਰੀ ਰੱਖੋ',email:'ਈਮੇਲ ਵਰਤੋ',phone:'ਮੋਬਾਈਲ ਨੰਬਰ ਵਰਤੋ',started:'ਸ਼ੁਰੂ ਕਰੋ'}
 };
 function applyAppLanguage(){
- const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'["Hindi"]');
+ const saved=readSavedLanguages();
  const lang=saved[0]||'English',d=languageDict[lang]||{};
  const set=(sel,val)=>{const el=$(sel);if(el&&val)el.textContent=val};
  set('.home-welcome',d.welcome||'Unlock more interesting features in Sargam Studio!');
@@ -28,7 +29,7 @@ function applyAppLanguage(){
  labels.forEach(([s,v])=>{const el=$(s);if(el&&v){const icon=el.querySelector('span');el.textContent=v;if(icon)el.prepend(icon)}});
 }
 if(languageScreen){
- const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'null');
+ const saved=readSavedLanguages();
  if(saved?.length){languageScreen.hidden=true;$$('.language-option').forEach(o=>{const on=o.dataset.language===saved[0];o.classList.toggle('selected',on);o.setAttribute('aria-pressed',String(on))})}
  $$('.language-option').forEach(option=>option.addEventListener('click',()=>{
   $$('.language-option').forEach(item=>{const on=item===option;item.classList.toggle('selected',on);item.setAttribute('aria-pressed',String(on))});
@@ -36,7 +37,7 @@ if(languageScreen){
  $('#languageStart').addEventListener('click',()=>{
   const chosen=$$('.language-option.selected').map(x=>x.dataset.language);
   if(!chosen.length){toast('Please select a language.');return}
-  localStorage.setItem('sargamLanguages',JSON.stringify([chosen[0]]));
+  try{localStorage.setItem('sargamLanguages',JSON.stringify([chosen[0]]))}catch(e){console.warn('Could not save language preference',e)}
   languageScreen.hidden=true;applyAppLanguage();
  });
  applyAppLanguage();
