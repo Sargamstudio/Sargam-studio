@@ -246,7 +246,7 @@ async function handlePartySignal(payload){
   }
  }catch(e){const status=$('#partyLiveStatus');if(status)status.textContent='Could not connect one singer: '+(e.message||'network issue');showAppError('Party audio connection failed',e)}
 }
-async function openPartyLive(roomId,roomCode,roomName){
+async function openPartyLive(roomId,roomCode,roomName,hostId=null){
  if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to use live mic.');return}
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){toast('Live microphone is not supported in this browser.');return}
  if(activeParty?.roomId===roomId)return;
@@ -254,8 +254,8 @@ async function openPartyLive(roomId,roomCode,roomName){
  try{
   $('#partyLivePanel').hidden=false;$('#partyLiveTitle').textContent=roomName||'Sargam Party';$('#partyLiveRoomCode').textContent=roomCode||'000000';$('#partyLiveStatus').textContent='Requesting microphone permission…';
   partyLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-  partyMuted=false;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=true);$('#partyMicToggle').textContent='🎙 Mute mic';
-  activeParty={roomId,roomCode,roomName};
+  partyMuted=false;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=true);$('#partyMicToggle').textContent='🎙';$('#partyMicToggle').setAttribute('aria-label','Mute microphone');$('#partyMicToggle').classList.remove('muted');
+  activeParty={roomId,roomCode,roomName,hostId};
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
   partyChannel.on('broadcast',{event:'party_message'},({payload})=>partyRoomNotice((payload?.name||'Singer')+': '+(payload?.message||'')));
@@ -308,7 +308,7 @@ async function refreshPartyRooms(){
    const action=document.createElement('button');action.className=joined?'secondary':'primary';action.textContent=joined?'Leave room':'Join room';
    action.addEventListener('click',async()=>{action.disabled=true;try{if(joined){const {error}=await supabaseClient.from('party_room_members').delete().eq('room_id',room.id).eq('user_id',currentUser.id);if(error)throw error;toast('You left the room.')}else{const {error}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(error)throw error;toast('You joined '+room.room_name+'.')}refreshPartyRooms()}catch(e){showAppError('Could not update room membership',e);action.disabled=false}});
    actions.append(action);
-   if(joined){const live=document.createElement('button');live.className='primary';live.textContent='🎙 Enter Live Mic';live.addEventListener('click',()=>openPartyLive(room.id,room.room_code,room.room_name));actions.append(live)}
+   if(joined){const live=document.createElement('button');live.className='primary';live.textContent='🎙 Enter Live Mic';live.addEventListener('click',()=>openPartyLive(room.id,room.room_code,room.room_name,room.host_id));actions.append(live)}
    if(room.host_id===currentUser.id){const close=document.createElement('button');close.className='text-btn';close.textContent='Close room';close.addEventListener('click',async()=>{const {error}=await supabaseClient.from('party_rooms').update({status:'closed'}).eq('id',room.id).eq('host_id',currentUser.id);if(error){toast(error.message);return}toast('Party room closed.');refreshPartyRooms()});actions.append(close)}
    card.append(top,code,actions);host.append(card);
   });
