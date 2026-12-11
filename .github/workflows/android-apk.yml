@@ -53,9 +53,16 @@ jobs:
           PY
       - name: Sync web app
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK (retry temporary Maven rate limits)
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleDebug && exit 0
+            if [ "$attempt" -lt 3 ]; then echo "Gradle dependency server busy; retrying in $((attempt * 25)) seconds..."; sleep $((attempt * 25)); fi
+          done
+          exit 1
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
