@@ -259,6 +259,9 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null){
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
   partyChannel.on('broadcast',{event:'party_message'},({payload})=>{if(payload?.message)partyRoomNotice(payload.message,'message',payload.name||'Singer')});
+  partyChannel.on('broadcast',{event:'party_song_start'},({payload})=>handlePartySongStart(payload));
+  partyChannel.on('broadcast',{event:'party_mode'},({payload})=>{if(payload?.mode)renderPartyRoomMode(payload.mode,false)});
+  partyChannel.on('postgres_changes',{event:'*',schema:'public',table:'party_room_songs',filter:'room_id=eq.'+roomId},()=>refreshPartySongQueue());
   partyChannel.on('broadcast',{event:'party_mode'},({payload})=>{if(payload?.mode)renderPartyRoomMode(payload.mode,false)});
   partyChannel.on('broadcast',{event:'party_song_request'},({payload})=>{if(payload?.title)addPartyQueueItem(payload,false)});
   partyChannel.on('broadcast',{event:'party_song_remove'},({payload})=>{if(payload?.id)removePartyQueueItem(payload.id,false)});
@@ -268,7 +271,7 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null){
   partyChannel.on('presence',{event:'sync'},()=>syncPartyPeers());
   partyChannel.subscribe(async(status,channelError)=>{
    if(status==='SUBSCRIBED'){
-    try{await partyChannel.track({user_id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer',joined_at:new Date().toISOString(),speakerRequested:false,speakerRequestedAt:null});$('#partyLiveStatus').textContent='You joined as a listener. Tap the microphone to request a live mic.';await refreshPartyChatHistory();syncPartyPeers()}
+    try{await partyChannel.track({user_id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer',joined_at:new Date().toISOString(),speakerRequested:false,speakerRequestedAt:null});$('#partyLiveStatus').textContent='You joined as a listener. Tap the microphone to request a live mic.';await refreshPartyChatHistory();await refreshPartySongQueue();syncPartyPeers()}
     catch(e){console.warn(e);$('#partyLiveStatus').textContent='Could not publish your live presence.'}
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){const detail=channelError?.message||status;const s=$('#partyLiveStatus');if(s)s.textContent='Party connection failed: '+detail;showAppError('Party room connection failed',detail);if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}}
   });
@@ -279,7 +282,7 @@ async function leavePartyLive(){
  if(partyChannel){try{await partyChannel.untrack();await supabaseClient.removeChannel(partyChannel)}catch(e){console.warn(e)}partyChannel=null}
  for(const id of [...partyPeers.keys()])closePartyPeer(id);
  if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}
- activeParty=null;partyMuted=false;const panel=$('#partyLivePanel');if(panel)panel.hidden=true;
+ activeParty=null;partyMuted=false;const panel=$('#partyLivePanel');if(panel)panel.hidden=true;const player=$('#partySongPlayer');if(player){player.pause();player.removeAttribute('src');player.load()}if(partySongObjectUrl){URL.revokeObjectURL(partySongObjectUrl);partySongObjectUrl=null}
 }
 $('#partyMicToggle')?.addEventListener('click',async()=>{if(!activeParty||!partyChannel||!currentUser)return;const people=Object.values(partyChannel.presenceState()).flat(),mine=people.find(x=>x?.user_id===currentUser.id);if(mine?.speakerRequested){partyMuted=true;if(partyLocalStream)partyLocalStream.getAudioTracks().forEach(t=>t.enabled=false);await partyChannel.track({...mine,speakerRequested:false,speakerRequestedAt:null});const b=$('#partyMicToggle');b.textContent='🎤';b.setAttribute('aria-label','Request microphone');toast('You left the live mic and are listening now.');syncPartyPeers();return}try{if(!partyLocalStream)partyLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});partyMuted=false;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=false);await partyChannel.track({...mine,speakerRequested:true,speakerRequestedAt:new Date().toISOString()});const b=$('#partyMicToggle');b.textContent='🎙';b.setAttribute('aria-label','Leave microphone');toast('Mic request sent. If all 8 seats are full, you will wait.');syncPartyPeers()}catch(e){showAppError('Microphone request failed',e.name==='NotAllowedError'?'Microphone permission was denied. Allow microphone access and retry.':e)}});
 $('#partyLiveExit')?.addEventListener('click',leavePartyLive);
@@ -874,9 +877,11 @@ $('#partyGiftBtn')?.addEventListener('click',async()=>{
 
 
 
-/* Party Room singing mode and shared song queue */
+/* Party Room singing mode, persistent queue and shared karaoke playback */
 let partySongQueue=[];
 let partyRoomMode='multi';
+let partySongObjectUrl=null;
+let partySongLoading=false;
 function renderPartyRoomMode(mode,broadcast=true){
  partyRoomMode=mode==='solo'?'solo':'multi';
  document.querySelectorAll('[data-party-mode]').forEach(button=>button.classList.toggle('active',button.dataset.partyMode===partyRoomMode));
@@ -886,47 +891,116 @@ function renderPartyRoomMode(mode,broadcast=true){
 }
 document.querySelectorAll('[data-party-mode]').forEach(button=>button.addEventListener('click',()=>{
  if(!activeParty){toast('Join a Party Room first.');return}
- const isHost=activeParty.hostId===currentUser?.id;
- if(!isHost){toast('Only the Host can change Room Mode.');return}
+ if(activeParty.hostId!==currentUser?.id){toast('Only the Host can change Room Mode.');return}
  renderPartyRoomMode(button.dataset.partyMode,true);
 }));
 function renderPartySongQueue(){
  const host=$('#partySongQueue');if(!host)return;
  host.innerHTML='';
  const count=$('#partyQueueCount');if(count)count.textContent=partySongQueue.length+' song'+(partySongQueue.length===1?'':'s');
- if(!partySongQueue.length){host.innerHTML='<div class="party-queue-empty">No songs in queue yet. Add a song to start singing!</div>';return}
+ if(!partySongQueue.length){host.innerHTML='<div class="party-queue-empty">No songs in queue yet. Upload a karaoke track to start singing!</div>';return}
  partySongQueue.forEach((song,index)=>{
-  const row=document.createElement('div');row.className='party-queue-row';
+  const row=document.createElement('div');row.className='party-queue-row'+(song.status==='playing'?' is-playing':'');
   const number=document.createElement('span');number.className='party-queue-number';number.textContent=String(index+1);
   const details=document.createElement('div');details.className='party-queue-details';
   const title=document.createElement('b');title.textContent=song.title;
-  const by=document.createElement('small');by.textContent='Requested by '+(song.name||'Singer');
+  const by=document.createElement('small');by.textContent='Requested by '+(song.requester_name||'Singer')+(song.audio_path?' · Karaoke audio':' · title only');
   details.append(title,by);row.append(number,details);
-  if(song.user_id===currentUser?.id||activeParty?.hostId===currentUser?.id){
+  if(song.audio_path){
+   const play=document.createElement('button');play.type='button';play.className='party-queue-play';play.textContent=song.status==='playing'?'▶ Listen':'▶ Play';
+   play.addEventListener('click',()=>startPartySong(song,true));row.append(play);
+  }
+  if(song.requested_by===currentUser?.id||activeParty?.hostId===currentUser?.id){
    const remove=document.createElement('button');remove.type='button';remove.className='party-queue-remove';remove.textContent='×';remove.setAttribute('aria-label','Remove song from queue');
-   remove.addEventListener('click',()=>{if(partyChannel)partyChannel.send({type:'broadcast',event:'party_song_remove',payload:{id:song.id}});removePartyQueueItem(song.id,true)});row.append(remove);
+   remove.addEventListener('click',()=>removePartyQueueItem(song.id));row.append(remove);
   }
   host.append(row);
  });
 }
-function addPartyQueueItem(payload,broadcast=true){
- if(!payload?.title)return;
- const item={id:payload.id||('q'+Date.now()+Math.random().toString(16).slice(2)),title:String(payload.title).slice(0,100),name:payload.name||'Singer',user_id:payload.user_id||currentUser?.id};
- if(partySongQueue.some(song=>song.id===item.id))return;
- partySongQueue.push(item);renderPartySongQueue();
- if(broadcast&&partyChannel)partyChannel.send({type:'broadcast',event:'party_song_request',payload:item});
- partyRoomNotice(item.name+' added “'+item.title+'” to the singing queue.','duet');
+async function refreshPartySongQueue(){
+ if(!activeParty||!supabaseClient)return;
+ try{
+  const {data,error}=await supabaseClient.from('party_room_songs').select('id,room_id,requested_by,requester_name,title,audio_path,audio_mime,duration_seconds,status,created_at').eq('room_id',activeParty.roomId).in('status',['queued','playing']).order('created_at',{ascending:true}).limit(50);
+  if(error)throw error;
+  partySongQueue=data||[];renderPartySongQueue();
+ }catch(error){showAppError('Singing queue could not load',error)}
 }
-function removePartyQueueItem(id,broadcast=true){partySongQueue=partySongQueue.filter(song=>song.id!==id);renderPartySongQueue()}
-$('#partySongRequestBtn')?.addEventListener('click',()=>{
- if(!activeParty||!partyChannel){toast('Join a Party Room first.');return}
- const input=$('#partySongSearch');const title=(input?.value||'').trim().slice(0,100);if(!title){toast('Type a song name first.');return}
- addPartyQueueItem({title,name:currentUser?.user_metadata?.display_name||'Singer',user_id:currentUser?.id},true);input.value='';
-});
+async function addPartyQueueItem(){
+ if(!activeParty||!partyChannel||!currentUser){toast('Join a Party Room first.');return}
+ const title=($('#partySongSearch')?.value||'').trim().slice(0,120);
+ const file=$('#partySongAudioFile')?.files?.[0];
+ if(!title){toast('Enter the song name first.');return}
+ if(!file){toast('Choose the karaoke audio file so everyone can hear it.');return}
+ if(!file.type.startsWith('audio/')){toast('Please choose an audio file.');return}
+ if(file.size>20*1024*1024){toast('Audio file must be 20 MB or smaller.');return}
+ const button=$('#partySongRequestBtn');if(button)button.disabled=true;
+ const hint=$('#partyAudioHint');if(hint)hint.textContent='Uploading karaoke audio… please wait.';
+ let path=null;
+ try{
+  const ext=(file.name.split('.').pop()||'audio').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'audio';
+  path=activeParty.roomId+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString())+'.'+ext;
+  const {error:uploadError}=await supabaseClient.storage.from('party-songs').upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {error}=await supabaseClient.from('party_room_songs').insert({
+   room_id:activeParty.roomId,requested_by:currentUser.id,
+   requester_name:(currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer').slice(0,80),
+   title,audio_path:path,audio_mime:file.type,status:'queued'
+  });
+  if(error)throw error;
+  $('#partySongSearch').value='';$('#partySongAudioFile').value='';
+  if(hint)hint.textContent='Track added. Room members can now play it from the shared queue.';
+  await refreshPartySongQueue();toast('Karaoke track added to the room queue.');
+ }catch(error){
+  if(path)await supabaseClient.storage.from('party-songs').remove([path]).catch(()=>{});
+  if(hint)hint.textContent='Upload failed: '+(error.message||'Please try again.');
+  showAppError('Karaoke track could not be added',error);
+ }finally{if(button)button.disabled=false}
+}
+$('#partySongRequestBtn')?.addEventListener('click',addPartyQueueItem);
 document.querySelectorAll('[data-party-preset]').forEach(button=>button.addEventListener('click',()=>{
- if(!activeParty){toast('Join a Party Room first.');return}
- addPartyQueueItem({title:button.dataset.partyPreset,name:currentUser?.user_metadata?.display_name||'Singer',user_id:currentUser?.id},true);
+ const input=$('#partySongSearch');if(input){input.value=button.dataset.partyPreset;input.focus();toast('Now choose a karaoke audio file and tap Add.')}
 }));
+async function removePartyQueueItem(id){
+ const song=partySongQueue.find(item=>item.id===id);if(!song||!activeParty)return;
+ try{
+  const {error}=await supabaseClient.from('party_room_songs').delete().eq('id',id).eq('room_id',activeParty.roomId);
+  if(error)throw error;
+  if(song.audio_path&&song.requested_by===currentUser?.id)await supabaseClient.storage.from('party-songs').remove([song.audio_path]);
+  await refreshPartySongQueue();
+ }catch(error){showAppError('Song could not be removed from queue',error)}
+}
+async function startPartySong(song,broadcast=true,startedAt=Date.now()){
+ if(!song?.audio_path||!activeParty||!supabaseClient||partySongLoading)return;
+ partySongLoading=true;
+ const panel=$('#partyNowPlaying'),player=$('#partySongPlayer'),status=$('#partyPlayerStatus');
+ try{
+  if(status)status.textContent='Loading room karaoke audio…';
+  const {data,error}=await supabaseClient.storage.from('party-songs').download(song.audio_path);
+  if(error)throw error;
+  if(partySongObjectUrl)URL.revokeObjectURL(partySongObjectUrl);
+  partySongObjectUrl=URL.createObjectURL(data);player.src=partySongObjectUrl;
+  $('#partyNowPlayingTitle').textContent=song.title;
+  if(panel)panel.hidden=false;
+  await new Promise((resolve,reject)=>{player.oncanplay=resolve;player.onerror=()=>reject(new Error('This audio format could not be played on your device.'));player.load()});
+  const elapsed=Math.max(0,(Date.now()-startedAt)/1000);
+  try{player.currentTime=Math.min(elapsed,Math.max(0,(player.duration||elapsed)-0.5))}catch(e){}
+  await player.play();
+  if(status)status.textContent='Playing in this room · use headphones to avoid echo.';
+  if(broadcast&&partyChannel){
+   const when=Date.now()+1200;
+   await partyChannel.send({type:'broadcast',event:'party_song_start',payload:{song_id:song.id,started_at:when}});
+   try{await supabaseClient.from('party_room_songs').update({status:'playing'}).eq('id',song.id).eq('room_id',activeParty.roomId)}catch(e){}
+   setTimeout(()=>{if(player.paused)player.play().catch(()=>{})},Math.max(0,when-Date.now()));
+  }
+ }catch(error){if(status)status.textContent='Playback failed: '+(error.message||'Tap play again.');showAppError('Room karaoke could not play',error)}
+ finally{partySongLoading=false}
+}
+async function handlePartySongStart(payload){
+ if(!payload?.song_id||!activeParty)return;
+ const song=partySongQueue.find(item=>item.id===payload.song_id);
+ if(!song?.audio_path)return;
+ await startPartySong(song,false,Number(payload.started_at)||Date.now());
+}
 \n/* Profile section navigation and profile metadata */
 function setProfileSection(name){
  const allowed=['overview','moments','songs','followers','following','gifts','rank','covers','duets','albums','drafts'];
