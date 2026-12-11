@@ -79,7 +79,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;const target=document.getElementById('page-'+name);if(!target){console.warn('Unknown Sargam page:',name);toast('This section is not available yet.');return false}$$('.page').forEach(p=>p.classList.toggle('active',p===target));$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(name==='me'){refreshProfileSongStats();refreshSingerStats();refreshWallet();checkAdminAccess()}if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120);return true}
+function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;const target=document.getElementById('page-'+name);if(!target){console.warn('Unknown Sargam page:',name);toast('This section is not available yet.');return false}$$('.page').forEach(p=>p.classList.toggle('active',p===target));$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message'){refreshMessageConversations();refreshNotifications();refreshNotificationCount();}if(name==='me'){refreshProfileSongStats();refreshSingerStats();refreshWallet();checkAdminAccess()}if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120);return true}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -653,6 +653,62 @@ async function refreshMessageConversations(){
   ids.forEach(other=>{const msg=latest.get(other);const profile=map.get(other)||{user_id:other,display_name:'Sargam singer'};const preview=(msg.sender_id===id?'You: ':'')+msg.body;host.append(renderMessagePerson(profile,preview.slice(0,90)))});
  }catch(e){host.textContent='Could not load messages: '+(e.message||'Please retry.')}
 }
+
+async function refreshNotifications(){
+ const host=$('#notificationsList');if(!host)return;
+ if(!supabaseClient||!currentUser){host.innerHTML='<div class="tiny-note">Sign in to see your activity notifications.</div>';return}
+ host.innerHTML='<div class="tiny-note">Loading activity…</div>';
+ try{
+  const {data,error}=await supabaseClient.from('notifications')
+   .select('id,actor_id,actor_name,notification_type,message,entity_id,read_at,created_at')
+   .order('created_at',{ascending:false}).limit(40);
+  if(error)throw error;
+  if(!data?.length){host.innerHTML='<div class="empty-card"><b>You are all caught up</b><p>New messages, followers and Moment activity will appear here.</p></div>';return}
+  host.innerHTML='';
+  data.forEach(item=>{
+   const button=document.createElement('button');button.type='button';button.className='notification-row'+(item.read_at?' read':' unread');
+   const icon=document.createElement('span');icon.className='notification-icon';
+   icon.textContent=({message:'✉',follow:'♥',moment_like:'♡',moment_comment:'💬'})[item.notification_type]||'♫';
+   const copy=document.createElement('span');copy.className='notification-copy';
+   const title=document.createElement('b');title.textContent=item.actor_name||'Singer';
+   const body=document.createElement('span');body.textContent=' '+item.message;
+   const time=document.createElement('small');time.textContent=new Date(item.created_at).toLocaleString();
+   copy.append(title,body,time);button.append(icon,copy);
+   if(!item.read_at){const dot=document.createElement('i');dot.className='notification-dot';button.append(dot)}
+   button.addEventListener('click',async()=>{
+    if(!item.read_at){
+     const {error:readError}=await supabaseClient.from('notifications').update({read_at:new Date().toISOString()}).eq('id',item.id);
+     if(readError){showAppError('Could not mark notification read',readError);return}
+    }
+    await refreshNotificationCount();
+    if(item.notification_type==='message'&&item.actor_id){
+     const {data:profile,error:profileError}=await supabaseClient.from('singer_profiles').select('user_id,display_name,username').eq('user_id',item.actor_id).maybeSingle();
+     if(profileError){showAppError('Could not open sender profile',profileError);return}
+     if(profile){showTab('message');await openMessageThread(profile)}
+    }else if(item.notification_type==='moment_like'||item.notification_type==='moment_comment'){
+     showTab('moment');refreshMomentPosts();
+    }else{
+     await refreshNotifications();
+    }
+   });
+   host.append(button);
+  });
+ }catch(e){host.innerHTML='';const error=document.createElement('div');error.className='empty-card';error.textContent='Could not load notifications: '+(e.message||'Please retry.');host.append(error)}
+}
+async function refreshNotificationCount(){
+ const badge=$('#messageUnreadBadge'),label=$('#notificationCount');
+ if(!badge&&!label)return;
+ if(!supabaseClient||!currentUser){if(badge)badge.hidden=true;if(label)label.textContent='0';return}
+ try{
+  const {count,error}=await supabaseClient.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null);
+  if(error)throw error;
+  const total=Number(count||0);
+  if(badge){badge.textContent=total>99?'99+':String(total);badge.hidden=total===0}
+  if(label)label.textContent=String(total);
+ }catch(e){console.warn('Notification count unavailable',e)}
+}
+$('#notificationsRefreshBtn')?.addEventListener('click',()=>{refreshNotifications();refreshNotificationCount()});
+
 async function openMessageThread(profile){
  if(!currentUser||!supabaseClient){openAuth('login');return}
  activeMessageUser=profile;$('#messageThreadName').textContent=messageProfileLabel(profile);$('#messageThreadHandle').textContent=profile.username?'@'+profile.username:'Sargam singer';
@@ -691,7 +747,10 @@ function setupMessageRealtime(){
  messageRealtimeChannel=supabaseClient.channel('sargam-direct-messages-'+currentUser.id)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},payload=>{
    const m=payload.new||{};if(m.sender_id===currentUser?.id||m.recipient_id===currentUser?.id){refreshMessageConversations();if(activeMessageUser&&(m.sender_id===activeMessageUser.user_id||m.recipient_id===activeMessageUser.user_id))refreshMessageThread()}
-  }).subscribe();
+  })
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_id=eq.'+currentUser.id},()=>{refreshNotifications();refreshNotificationCount()})
+  .subscribe();
+ refreshNotificationCount();
 }
 $('#messageSearch')?.addEventListener('input',e=>{clearTimeout(messageSearchTimer);const q=e.target.value;messageSearchTimer=setTimeout(()=>searchMessageSingers(q),250)});
 $('#clearMessageSearch')?.addEventListener('click',()=>{$('#messageSearch').value='';$('#messageSearchResults').hidden=true;$('#messageSearchResults').innerHTML=''});
