@@ -139,19 +139,17 @@
  <div class="profile-xml-appbar">
   <div class="profile-xml-cover" id="profileCover">
    <span class="profile-level-pill" id="profileLevel">LV. 0</span>
-   <div class="profile-xml-cover-actions">
-    <label class="profile-upload-btn">📷 Cover<input id="profileCoverInput" type="file" accept="image/*" hidden></label>
-   </div>
+   <input id="profileCoverInput" type="file" accept="image/*" hidden aria-label="Choose profile cover">
   </div>
   <div class="profile-xml-user">
-   <div class="profile-xml-avatar" id="profileAvatar">♫</div>
+   <button class="profile-xml-avatar" id="profileAvatar" type="button" aria-label="Tap to change profile photo">♫</button>
    <div class="profile-xml-user-info">
     <b id="profileName">Guest singer</b>
     <span class="profile-handle" id="profileHandle">@guest</span>
     <span class="profile-email" id="profileEmail">You are browsing as a guest</span>
     <p class="profile-bio" id="profileBio">Music is life | Follow for daily covers</p>
    </div>
-   <label class="profile-photo-change" aria-label="Change profile photo">📷<input id="profilePhotoInput" type="file" accept="image/*" hidden></label>
+
   </div>
   <div class="profile-xml-stats">
    <button type="button" data-profile-tab="followers"><strong id="profileFollowers">0</strong><span>Followers</span></button>
@@ -174,8 +172,8 @@
    <div id="profileSongPreview" hidden></div>
   </div>
   <div class="profile-tab-panel" data-profile-panel="moments"><div class="profile-info-card"><b>Moments</b><p>Share photos, updates and singing highlights with the Sargam community.</p><button class="primary" type="button" data-open-main-tab="moment">Open Moments</button></div></div>
-  <div class="profile-tab-panel" data-profile-panel="followers"><div class="profile-info-card"><b>Your Followers</b><p>People who follow your singing profile.</p><strong id="profileFollowersDetail">0 followers</strong></div></div>
-  <div class="profile-tab-panel" data-profile-panel="following"><div class="profile-info-card"><b>Following</b><p>Singers you follow and support.</p><strong id="profileFollowingDetail">Following 0 singers</strong></div></div>
+  <div class="profile-tab-panel" data-profile-panel="followers"><div class="profile-info-card"><b>Your Followers</b><p>People who follow your singing profile.</p><strong id="profileFollowersDetail">0 followers</strong></div><div id="profileFollowersList" class="profile-connections-list"><p class="tiny-note">Sign in to see followers.</p></div></div>
+  <div class="profile-tab-panel" data-profile-panel="following"><div class="profile-info-card"><b>Following</b><p>Singers you follow and support.</p><strong id="profileFollowingDetail">Following 0 singers</strong></div><div id="profileFollowingList" class="profile-connections-list"><p class="tiny-note">Sign in to see who you follow.</p></div></div>
   <div class="profile-tab-panel" data-profile-panel="gifts"><div class="profile-info-card"><b>🎁 Gifts</b><p>Virtual gifts and fan appreciation will appear here when gift transactions are connected.</p></div></div>
   <div class="profile-tab-panel" data-profile-panel="rank"><div class="profile-info-card"><b>🏆 Singer Rank</b><p>Your rank and level progress will appear here when the points and ranking system is enabled.</p></div></div>
   <div class="profile-tab-panel" data-profile-panel="covers"><div class="profile-info-card"><b>🎤 Covers</b><p>Your cover performances will be collected here.</p><button class="primary" type="button" data-open-main-tab="sing">Record a cover</button></div></div>
