@@ -337,3 +337,38 @@ button:disabled{opacity:.65;cursor:wait}
 .party-room-compose{display:flex;align-items:center;gap:7px;padding:10px 11px;background:#21162f;border-top:1px solid #ffffff12}.party-room-compose input{flex:1;min-width:0;height:40px;border:1px solid #45354f;border-radius:22px;background:#130d1c;color:#fff;padding:0 14px;font:inherit;font-size:12px;outline:none}.party-room-compose input:focus{border-color:#b56cba}.party-room-compose button{width:39px;height:39px;flex:0 0 39px;border:0;border-radius:50%;color:#fff;font-size:17px;cursor:pointer}.party-compose-mic{background:#49315e}.party-compose-mic.muted{background:#8a3459}.party-compose-gift{background:#a83e78}.party-compose-send{background:linear-gradient(135deg,#e04f9a,#8e5ae6)}
 .party-room-footer-tools{display:flex;gap:8px;padding:8px 12px}.party-room-footer-tools button{flex:1;font-size:10px;padding:9px 6px}.party-room-screen>.party-live-people-list{padding:0 12px 8px}.party-room-screen .party-live-note{padding:0 12px 10px;margin:0;font-size:9px}
 @media(max-width:360px){.party-room-seat-grid{gap:8px 4px;padding:13px 8px}.party-seat-avatar{width:42px;height:42px}.party-room-stage-meta{font-size:9px}.party-room-compose{gap:5px;padding:8px}.party-room-compose button{width:35px;height:35px;flex-basis:35px}}
+
+/* XML-style clean profile layout requested for Sargam Studio */
+.profile-xml-page{background:#fff!important;color:#222!important;margin:0 -15px;padding:0 0 24px!important;min-height:65vh}
+.profile-xml-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;background:#fff;color:#222}
+.profile-xml-topbar h2{margin:3px 0 0;color:#222;font-size:21px}
+.profile-xml-topbar .eyebrow{color:#888}
+.profile-xml-cover-wrap{position:relative;background:#fff}
+.profile-xml-cover{height:160px;width:100%;border-radius:0!important;background:#ff4081; background-size:cover;background-position:center;position:relative;display:block}
+.profile-xml-cover .profile-level-pill{right:14px;bottom:12px;background:#ffffffdf;color:#8b2856;border-color:#fff}
+.profile-xml-avatar{position:absolute;left:18px;bottom:-35px;width:82px;height:82px;border:4px solid #fff;border-radius:50%;background:#f4d5e4 center/cover no-repeat;display:grid;place-items:center;color:#8b2856;font-size:30px;box-shadow:0 2px 9px #0002}
+.profile-xml-avatar.has-photo{font-size:0;color:transparent}
+.profile-xml-cover-actions{position:absolute;right:12px;bottom:9px;display:flex;gap:6px}
+.profile-xml-cover-actions .profile-upload-btn{min-height:30px;padding:6px 9px;border:1px solid #ffffffaa;background:#ffffffdf;color:#333;font-size:10px}
+.profile-xml-details{padding:45px 16px 14px;background:#fff;color:#222}
+.profile-xml-details>b{display:block;font-size:20px;color:#222}
+.profile-xml-details .profile-handle,.profile-xml-details .profile-email{display:block;color:#888;font-size:11px;margin-top:3px}
+.profile-xml-details .profile-bio{margin:8px 0 0;max-width:none;text-align:left;color:#666;font-size:13px}
+.profile-xml-stats{display:flex;align-items:center;gap:0;margin-top:16px;padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee}
+.profile-xml-stats button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-right:1px solid #eee;background:#fff;color:#222}
+.profile-xml-stats button:last-child{border-right:0}
+.profile-xml-stats strong{font-size:15px;color:#222}.profile-xml-stats span{font-size:11px;color:#666}
+.profile-xml-details>.primary{margin-top:12px}
+.profile-xml-details .user-actions{justify-content:flex-start;margin-top:10px}
+.profile-xml-tabs{position:sticky;top:64px;z-index:8;margin:0;padding:0 10px;gap:0;border-bottom:1px solid #eee;background:#fff;scrollbar-width:none}
+.profile-xml-tabs button{border:0;border-radius:0;background:transparent;color:#555;padding:13px 12px;font-size:12px}
+.profile-xml-tabs button.active{background:transparent;border-bottom:3px solid #ff4081;color:#ff4081}
+.profile-xml-content{padding:14px 15px 5px;background:#fff;color:#222;min-height:220px}
+.profile-xml-content .profile-feature-grid button{background:#fff;border:1px solid #eee;color:#222}
+.profile-xml-content .profile-info-card{background:#fff;border-color:#eee;color:#222}
+.profile-xml-content .profile-info-card p,.profile-xml-content .profile-feature-grid small{color:#666}
+.profile-xml-content .section-head h2{color:#222}
+.profile-xml-page .security-note{margin:12px 15px;background:#fafafa;color:#555;border:1px solid #eee}
+.profile-xml-page .security-note p{color:#666}
+.profile-xml-page .profile-song-preview{color:#333}
+@media(max-width:380px){.profile-xml-avatar{width:74px;height:74px;bottom:-32px}.profile-xml-details{padding-top:42px}.profile-xml-tabs button{padding:12px 10px;font-size:11px}}
