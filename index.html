@@ -87,10 +87,13 @@
    <span id="partyModeHint">Sing together with up to 8 live mics</span>
   </div>
   <div class="party-stage-title"><b>🎶 Singing Stage</b><span>Choose a song and join the queue</span></div>
-  <div class="party-song-tools">
-   <input id="partySongSearch" type="search" maxlength="80" placeholder="Search or type a song name…" aria-label="Search party songs">
-   <button type="button" class="primary" id="partySongRequestBtn">＋ Add to queue</button>
+  <div class="party-song-tools party-song-upload-tools">
+   <input id="partySongSearch" type="search" maxlength="120" placeholder="Song name…" aria-label="Song name">
+   <label class="party-audio-pick">🎧 Choose Karaoke Audio<input id="partySongAudioFile" type="file" accept="audio/*" hidden></label>
+   <button type="button" class="primary" id="partySongRequestBtn">＋ Add</button>
   </div>
+  <small class="party-audio-hint" id="partyAudioHint">Upload an audio track you own or have permission to use (up to 20 MB). Everyone in the room can listen.</small>
+  <div class="party-now-playing" id="partyNowPlaying" hidden><b id="partyNowPlayingTitle">Now playing</b><audio id="partySongPlayer" controls preload="none"></audio><small id="partyPlayerStatus">Room song player</small></div>
   <div class="party-song-shortcuts">
    <button type="button" data-party-preset="My own song">My own song</button>
    <button type="button" data-party-preset="Duet request">Duet</button>
