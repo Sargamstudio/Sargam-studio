@@ -144,3 +144,14 @@
 .party-room-info{min-width:0;display:grid;gap:4px}.party-room-info b{font-size:14px}.party-room-info small{font-size:10px;color:var(--muted)}
 .party-room-code{margin:12px 0;padding:9px 11px;border-radius:9px;background:#100d1b;color:#ff9bc5;font-size:11px;letter-spacing:1.4px;font-weight:800}
 .party-room-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.party-room-actions button{font-size:11px}
+
+.party-live-panel{margin:20px 0 30px;padding:16px;border:1px solid #81518f;border-radius:18px;background:linear-gradient(145deg,#291d3d,#171323);box-shadow:0 12px 35px #0005}
+.party-live-panel[hidden]{display:none!important}
+.party-live-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.party-live-head h2{font-size:20px;margin:5px 0}.party-live-head p{font-size:11px;color:#c8b7d7;line-height:1.5;margin:6px 0}
+.party-live-indicator{font-size:10px;color:#ff77ad;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.party-live-actions{display:flex;gap:9px;margin:14px 0}.party-live-actions button{flex:1}
+.party-live-people{padding:13px;border-radius:13px;background:#171222;border:1px solid #ffffff12}
+.party-live-people>b{font-size:12px}.party-live-people-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.party-live-person{padding:7px 10px;border-radius:20px;background:#3a2949;color:#f7d8ee;font-size:10px}
+.party-remote-audio{display:none}.party-live-note{font-size:10px;color:#a99bb6;line-height:1.5;margin:12px 0 0}
