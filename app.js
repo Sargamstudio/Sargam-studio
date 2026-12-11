@@ -107,6 +107,7 @@ async function refreshMomentPosts(){
  }
  if(composer)composer.disabled=false;if(publish)publish.disabled=false;
  let followedIds=null;
+ try{
  if(activeMomentFeed==='Following'){
   const {data:followRows,error:followError}=await supabaseClient.from('singer_follows').select('following_id').eq('follower_id',currentUser.id);
   if(followError)throw followError;
@@ -114,7 +115,6 @@ async function refreshMomentPosts(){
   if(!followedIds.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♡</div><b>You are not following anyone yet</b><p>Discover singers above and tap Follow to see their moments here.</p></div>';return}
  }
  host.innerHTML='<div class="empty-card"><b>Loading moments…</b></div>';
- try{
   const {data:posts,error}=await supabaseClient.from('moment_posts').select('id,user_id,author_name,caption,created_at').order('created_at',{ascending:false}).limit(40);
   if(error)throw error;
   const {data:blocks,error:blockError}=await supabaseClient.from('user_blocks').select('blocked_id').eq('blocker_id',currentUser.id);if(blockError)throw blockError;const blockedIds=new Set((blocks||[]).map(x=>x.blocked_id));const visiblePosts=(followedIds?posts.filter(p=>followedIds.includes(p.user_id)):posts).filter(p=>!blockedIds.has(p.user_id));
