@@ -5,7 +5,7 @@
 </head>
 <body>
 <div class="app-shell">
-<header class="topbar"><div class="brand"><div class="brand-mark">♫</div><div><b>SARGAM</b><small>STUDIO</small></div></div><button class="avatar" id="profileBtn" aria-label="Profile">👤</button></header>
+<header class="topbar"><div class="brand"><div class="brand-mark">♫</div><div><b>SARGAM</b><small>STUDIO</small></div></div><button class="avatar menu-trigger" id="menuBtn" aria-label="Open account menu" aria-expanded="false">☰</button></header>
 <main>
 <section class="hero"><div class="eyebrow">YOUR VOICE. YOUR STAGE.</div><h1>Feel the music.<br><span>Be the star.</span></h1><p>Sing your favourite melodies and share your moment.</p><button class="primary" data-tab="sing">🎤 Start singing <span>→</span></button><div class="hero-orb orb1"></div><div class="hero-orb orb2"></div></section>
 <nav class="tabs" aria-label="Main navigation"><button class="tab active" data-tab="home">⌂<small>Home</small></button><button class="tab" data-tab="discover">◉<small>Discover</small></button><button class="tab" data-tab="sing">🎙<small>Sing</small></button><button class="tab" data-tab="activity">♡<small>Activity</small></button><button class="tab" data-tab="profile">☺<small>Profile</small></button></nav>
@@ -18,7 +18,34 @@
 <section class="page" id="page-profile"><div class="eyebrow">SINGER PROFILE</div><h2>Your stage</h2><div class="profile-card"><div class="profile-avatar">♫</div><b id="profileName">Guest singer</b><span class="profile-email" id="profileEmail">You are browsing as a guest</span><button class="primary full" id="signupBtn">Create account / Sign in</button><div class="user-actions" id="userActions" hidden><button id="refreshProfileBtn">Refresh profile</button><button id="logoutBtn">Sign out</button></div></div><div class="security-note"><b>🔒 Privacy first</b><p>Sign in securely with Supabase. Your password is handled by Supabase Auth, not stored in this app.</p></div></section>
 </main><footer>© 2026 Sargam Studio <span>Made for music lovers</span></footer>
 </div>
-<div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+
+<div class="drawer-backdrop" id="drawerBackdrop" hidden>
+ <aside class="account-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head"><div><div class="eyebrow">SARGAM STUDIO</div><h2 id="drawerTitle">Account menu</h2></div><button class="icon-close" id="drawerClose" aria-label="Close menu">×</button></div>
+  <div class="wallet-card"><div><small>MY COINS</small><strong id="coinBalance">0</strong></div><span>🪙</span></div>
+  <button class="drawer-link" data-drawer-action="profile">👤 Edit Profile <span>›</span></button>
+  <button class="drawer-link" data-drawer-action="password">🔒 Change Password <span>›</span></button>
+  <button class="drawer-link" data-drawer-action="email">✉️ Change Email Address <span>›</span></button>
+  <button class="drawer-link" data-drawer-action="recharge">🪙 Recharge Coins <span>›</span></button>
+  <section class="drawer-panel" id="drawerProfile" hidden>
+   <h3>Edit Profile</h3><label>Display name<input id="editDisplayName" maxlength="60" placeholder="Your singer name"></label><button class="auth-submit" id="saveDisplayName">Save name</button>
+  </section>
+  <section class="drawer-panel" id="drawerPassword" hidden>
+   <h3>Change Password</h3><label>New password<input id="newAccountPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label><button class="auth-submit" id="saveAccountPassword">Update password</button>
+  </section>
+  <section class="drawer-panel" id="drawerEmail" hidden>
+   <h3>Change Email Address</h3><label>New email address<input id="newAccountEmail" type="email" maxlength="254" autocomplete="email" placeholder="new@example.com"></label><button class="auth-submit" id="saveAccountEmail">Update email</button><p class="tiny-note">Supabase may send a confirmation link to verify the new email.</p>
+  </section>
+  <section class="drawer-panel" id="drawerRecharge" hidden>
+   <h3>Recharge Coins</h3><p class="tiny-note">₹1 = 1 coin. Coins will be added only after payment is verified.</p>
+   <div class="recharge-options"><button data-recharge="50">₹50 <small>50 coins</small></button><button data-recharge="100">₹100 <small>100 coins</small></button><button data-recharge="200">₹200 <small>200 coins</small></button><button data-recharge="500">₹500 <small>500 coins</small></button></div>
+   <p class="payment-note" id="paymentNote">Secure payment gateway is not connected yet. No payment will be taken from these buttons.</p>
+   <h3 class="history-title">Recharge History</h3><div id="coinHistory" class="coin-history"><p class="tiny-note">Sign in to view your coin history.</p></div>
+  </section>
+  <div class="drawer-footer" id="drawerGuestNote">Sign in to edit your account and sync your wallet.</div>
+ </aside>
+</div>
+\n<div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="auth-sheet">
   <div class="auth-head"><div><div class="eyebrow">JOIN THE COMMUNITY</div><h3 id="authTitle">Welcome to Sargam</h3></div><button class="icon-close" id="authClose" aria-label="Close">×</button></div>
   <div class="auth-tabs"><button class="active" id="loginTab" type="button">Sign in</button><button id="registerTab" type="button">Create account</button></div>
