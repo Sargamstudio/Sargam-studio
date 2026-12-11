@@ -59,7 +59,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120)}
+function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;const target=document.getElementById('page-'+name);if(!target){console.warn('Unknown Sargam page:',name);toast('This section is not available yet.');return false}$('.page').forEach(p=>p.classList.toggle('active',p===target));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(name==='me'){refreshProfileSongStats();refreshSingerStats();refreshWallet();checkAdminAccess()}if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120);return true}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -180,7 +180,7 @@ function updatePartyPeople(){
 }
 async function createPartyPeer(userId,initiator){
  if(partyPeers.has(userId)||!partyLocalStream||!partyChannel)return partyPeers.get(userId);
- const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+ const iceServers=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];const configuredTurn=window.SARGAM_CONFIG?.turnServers;if(Array.isArray(configuredTurn))configuredTurn.forEach(server=>{if(server&&server.urls)iceServers.push(server)});const pc=new RTCPeerConnection({iceServers});
  partyPeers.set(userId,pc);
  partyLocalStream.getAudioTracks().forEach(track=>pc.addTrack(track,partyLocalStream));
  pc.onicecandidate=e=>{if(e.candidate)partySignal(userId,'ice',{candidate:e.candidate.toJSON()})};
@@ -228,14 +228,14 @@ async function openPartyLive(roomId,roomCode,roomName){
   partyLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
   partyMuted=false;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=true);$('#partyMicToggle').textContent='🎙 Mute mic';
   activeParty={roomId,roomCode,roomName};
-  partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
+  const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
   partyChannel.on('presence',{event:'sync'},()=>syncPartyPeers());
-  partyChannel.subscribe(async status=>{
+  partyChannel.subscribe(async(status,channelError)=>{
    if(status==='SUBSCRIBED'){
     try{await partyChannel.track({user_id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer',joined_at:new Date().toISOString()});$('#partyLiveStatus').textContent='Live mic is ready. Invite friends with code '+roomCode;syncPartyPeers()}
     catch(e){console.warn(e);$('#partyLiveStatus').textContent='Could not publish your live presence.'}
-   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){const s=$('#partyLiveStatus');if(s)s.textContent='Live connection failed. Check room access and internet.'}
+   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){const s=$('#partyLiveStatus');if(s)s.textContent='Live connection failed: '+(channelError?.message||status)+'. Check room membership and internet, then leave and rejoin.'}
   });
   $('#partyLivePanel').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(e){if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}activeParty=null;$('#partyLivePanel').hidden=true;toast(e.name==='NotAllowedError'?'Allow microphone permission to sing live.':(e.message||'Could not start live microphone.'))}
@@ -620,7 +620,7 @@ $('#clearMessageSearch')?.addEventListener('click',()=>{$('#messageSearch').valu
 $('#messageSendForm')?.addEventListener('submit',sendDirectMessage);
 $('#messageBackBtn')?.addEventListener('click',()=>{activeMessageUser=null;$('#messageThreadPanel').hidden=true;$('#messageConversations').hidden=false;refreshMessageConversations()});
 
-async function initAuth(){if(!authConfigured()){updateProfile(null);return}try{supabaseClient=window.supabase.createClient(window.SARGAM_CONFIG.supabaseUrl,window.SARGAM_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;updateProfile(data.session?.user||null);if(data.session?.user)setupMessageRealtime();supabaseClient.auth.onAuthStateChange((event,session)=>{updateProfile(session?.user||null);if(session?.user)setupMessageRealtime();else if(messageRealtimeChannel){supabaseClient.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null;activeMessageUser=null;}if(event==='PASSWORD_RECOVERY'){openAuth('recovery');$('#authDetailMessage').textContent='Enter a new password for your account.';return}if(session?.user&&event!=='PASSWORD_RECOVERY'){closeAuth();if(event==='SIGNED_IN'){showTab('profile');refreshPartyRooms()}}})}catch(e){console.error('Auth initialization failed',e);toast('Account service could not connect. Please try again later.')}}
+async function initAuth(){if(!authConfigured()){updateProfile(null);return}try{supabaseClient=window.supabase.createClient(window.SARGAM_CONFIG.supabaseUrl,window.SARGAM_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.access_token)await supabaseClient.realtime.setAuth(data.session.access_token);updateProfile(data.session?.user||null);if(data.session?.user)setupMessageRealtime();supabaseClient.auth.onAuthStateChange((event,session)=>{if(session?.access_token)supabaseClient.realtime.setAuth(session.access_token).catch(e=>console.warn('Realtime auth refresh failed',e));updateProfile(session?.user||null);if(session?.user)setupMessageRealtime();else if(messageRealtimeChannel){supabaseClient.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null;activeMessageUser=null;}if(event==='PASSWORD_RECOVERY'){openAuth('recovery');$('#authDetailMessage').textContent='Enter a new password for your account.';return}if(session?.user&&event!=='PASSWORD_RECOVERY'){closeAuth();if(event==='SIGNED_IN'){showTab('profile');refreshPartyRooms()}}})}catch(e){console.error('Auth initialization failed',e);toast('Account service could not connect. Please try again later.')}}
 
 $('#profileSettingsBtn').onclick=()=>{if(currentUser){openDrawer();showDrawerPanel('profile')}else openAuth('login')};$('#viewMyRecordings').onclick=()=>{showTab('sing');setTimeout(()=>$('#savedRecordings')?.scrollIntoView({behavior:'smooth',block:'center'}),120)};
 $('#signupBtn').onclick=()=>{if(!authConfigured()){toast('Supabase connection is missing from this app build.');return}openAuth('login')};
