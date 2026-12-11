@@ -451,7 +451,50 @@ async function refreshAdminReports(){
 }
 $('#openAdminPanel')?.addEventListener('click',()=>{$('#adminPanel').hidden=false;refreshAdminReports();$('#adminPanel').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#refreshAdminReports')?.addEventListener('click',refreshAdminReports);
-$$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>{const rupees=Number(btn.dataset.recharge);$('#paymentNote').textContent='₹'+rupees+' = '+rupees+' coins. Payment gateway is not connected yet, so no money has been charged and no coins were added.';toast('Recharge will be enabled after secure payment setup.')}));
+async function startCoinRecharge(rupees,button){
+ if(!currentUser||!supabaseClient){openAuth('login');toast('Sign in before recharging coins.');return}
+ if(!Number.isInteger(rupees)||rupees<10||rupees>5000){toast('Choose a valid recharge amount.');return}
+ if(typeof window.Razorpay!=='function'){toast('Secure payment screen could not load. Check your internet and try again.');return}
+ if(button)button.disabled=true;
+ $('#paymentNote').textContent='Creating a secure payment order…';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('sargam-recharge',{body:{action:'create_order',amount_rupees:rupees}});
+  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Could not start recharge.');
+  const checkout=new window.Razorpay({
+   key:data.key_id,amount:data.amount,currency:data.currency,order_id:data.order_id,
+   name:'Sargam Studio',description:rupees+' coins recharge',
+   prefill:{email:currentUser.email||''},notes:{transaction_id:data.transaction_id},
+   theme:{color:'#c45aab'},
+   handler:async response=>{
+    $('#paymentNote').textContent='Payment received. Verifying securely…';
+    try{
+     const result=await supabaseClient.functions.invoke('sargam-recharge',{body:{
+      action:'verify_payment',transaction_id:data.transaction_id,
+      razorpay_order_id:response.razorpay_order_id,
+      razorpay_payment_id:response.razorpay_payment_id,
+      razorpay_signature:response.razorpay_signature
+     }});
+     if(result.error)throw result.error;
+     if(!result.data?.success)throw new Error(result.data?.error||'Payment verification is pending.');
+     $('#paymentNote').textContent='Recharge successful: '+result.data.coins_added+' coins added.';
+     toast(result.data.coins_added+' coins added to your wallet!');
+     refreshWallet();loadCoinHistory();
+    }catch(e){
+     $('#paymentNote').textContent='Payment submitted; wallet verification needs attention. Payment ID: '+response.razorpay_payment_id;
+     toast('Payment verification pending. Keep your payment ID for support.');
+     loadCoinHistory();
+    }
+   },
+   modal:{ondismiss:()=>{$('#paymentNote').textContent='Payment window closed. No coins were added.'}}
+  });
+  checkout.on('payment.failed',response=>{const reason=response.error?.description||'Payment failed';$('#paymentNote').textContent=reason;toast(reason)});
+  checkout.open();
+ }catch(e){
+  const message=e.message||'Recharge could not start.';
+  $('#paymentNote').textContent=message;toast(message);
+ }finally{if(button)button.disabled=false}
+}
+$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>startCoinRecharge(Number(btn.dataset.recharge),btn)));
 
 function authConfigured(){return !!(window.SARGAM_CONFIG?.supabaseUrl&&window.SARGAM_CONFIG?.supabaseAnonKey&&window.supabase?.createClient)}
 function openAuth(mode='login'){$('#authBackdrop').classList.add('open');$('#authChoiceActions').hidden=false;$('#authDetail').hidden=true;$('#authTitle').textContent='Enjoy all features after log in.';applyAppLanguage();$('#authDetailMessage').textContent='';if(mode!=='login')showAuthDetails(mode)}
