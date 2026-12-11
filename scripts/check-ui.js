@@ -2,14 +2,14 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 
-const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
 const idSet = new Set(ids);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-const pages = new Set([...html.matchAll(/\\bid=["']page-([^"']+)["']/g)].map((m) => m[1]));
+const pages = new Set([...html.matchAll(/\bid=["']page-([^"']+)["']/g)].map((m) => m[1]));
 const aliases = { home: 'moment', discover: 'moment', activity: 'message', profile: 'me' };
 const routes = [
-  ...[...html.matchAll(/\\bdata-tab=["']([^"']+)["']/g)].map((m) => m[1]),
-  ...[...html.matchAll(/\\bdata-go=["']([^"']+)["']/g)].map((m) => m[1]),
+  ...[...html.matchAll(/\bdata-tab=["']([^"']+)["']/g)].map((m) => m[1]),
+  ...[...html.matchAll(/\bdata-go=["']([^"']+)["']/g)].map((m) => m[1]),
 ];
 const missingRoutes = [...new Set(routes)].filter((route) => !pages.has(aliases[route] || route));
 const requiredIds = [
@@ -21,7 +21,7 @@ const requiredIds = [
   'partyLiveStatus', 'partyLivePeople', 'partyRemoteAudio',
 ];
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
-const drawerActions = [...html.matchAll(/\\bdata-drawer-action=["']([^"']+)["']/g)].map((m) => m[1]);
+const drawerActions = [...html.matchAll(/\bdata-drawer-action=["']([^"']+)["']/g)].map((m) => m[1]);
 const missingDrawerPanels = [...new Set(drawerActions)].filter((name) => !idSet.has('drawer' + name[0].toUpperCase() + name.slice(1)));
 
 if (duplicates.length || missingRoutes.length || missingIds.length || missingDrawerPanels.length) {
