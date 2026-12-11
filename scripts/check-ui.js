@@ -23,9 +23,10 @@ const requiredIds = [
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 const drawerActions = [...html.matchAll(/\bdata-drawer-action=["']([^"']+)["']/g)].map((m) => m[1]);
 const missingDrawerPanels = [...new Set(drawerActions)].filter((name) => !idSet.has('drawer' + name[0].toUpperCase() + name.slice(1)));
+const collectionSelectorMisuse = app.match(/(?<!\\$)\\$\\([^)]*\\)\\.(?:forEach|map|filter|find|some|every)\\(/g) || [];
 
-if (duplicates.length || missingRoutes.length || missingIds.length || missingDrawerPanels.length) {
-  console.error(JSON.stringify({ duplicates, missingRoutes, missingIds, missingDrawerPanels }, null, 2));
+if (duplicates.length || missingRoutes.length || missingIds.length || missingDrawerPanels.length || collectionSelectorMisuse.length) {
+  console.error(JSON.stringify({ duplicates, missingRoutes, missingIds, missingDrawerPanels, collectionSelectorMisuse }, null, 2));
   process.exit(1);
 }
 if (!app.includes("document.getElementById('page-'+name)")) {
