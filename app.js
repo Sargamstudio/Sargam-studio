@@ -1039,10 +1039,12 @@ function setProfileSection(name){
  const key=allowed.includes(name)?name:'songs';
  document.querySelectorAll('[data-profile-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.profilePanel===key));
  document.querySelectorAll('#profileSectionTabs [data-profile-tab]').forEach(button=>button.classList.toggle('active',button.dataset.profileTab===key));
- if(key==='songs'||key==='covers'||key==='drafts')refreshProfileSongStats();
+ if(key==='songs'||key==='covers'||key==='drafts'||key==='albums')refreshProfileSongStats();
  if(key==='followers'||key==='following'){refreshSingerStats();refreshProfileConnections(key)}
  if(key==='moments')refreshMyProfileMoments();
- if(key==='gifts')refreshWallet();
+ if(key==='gifts')refreshProfileGiftHistory();
+ if(key==='rank')refreshProfileActivityRank();
+ if(key==='albums')refreshProfileAlbums();
 }
 document.querySelectorAll('[data-profile-tab]').forEach(button=>button.addEventListener('click',()=>setProfileSection(button.dataset.profileTab)));
 document.querySelectorAll('[data-open-main-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.openMainTab;document.querySelector('[data-tab="'+tab+'"]')?.click()}));
@@ -1090,6 +1092,52 @@ async function refreshMyProfileMoments(){
   data.forEach(item=>{const card=document.createElement('article');card.className='profile-info-card';const caption=document.createElement('p');caption.textContent=item.caption||'Shared a Moment';const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString();card.append(caption,date);host.append(card)});
  }catch(error){host.textContent='Could not load Moments: '+(error.message||'Please retry.')}
 }
+
+
+async function refreshProfileGiftHistory(){
+ const host=$('#profileGiftHistory'),balance=$('#profileGiftBalance');if(!host||!balance)return;
+ if(!currentUser||!supabaseClient){balance.textContent='Sign in required';host.textContent='Sign in to view wallet history.';return}
+ try{
+  const [{data:wallet,error:walletError},{data:rows,error}]=await Promise.all([
+   supabaseClient.from('wallets').select('coin_balance').eq('user_id',currentUser.id).maybeSingle(),
+   supabaseClient.from('coin_transactions').select('id,amount_paise,coins,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20)
+  ]);
+  if(walletError)throw walletError;if(error)throw error;
+  balance.textContent=Number(wallet?.coin_balance||0).toLocaleString('en-IN')+' coins';
+  host.innerHTML='';
+  if(!rows?.length){host.innerHTML='<p class="tiny-note">No wallet transactions yet.</p>';return}
+  rows.forEach(item=>{const row=document.createElement('div');row.className='profile-connection-row';const left=document.createElement('b');left.textContent=(Number(item.coins)||0)+' coins';const right=document.createElement('small');right.textContent=item.status+' · '+new Date(item.created_at).toLocaleDateString();row.append(left,right);host.append(row)});
+ }catch(e){host.textContent='Wallet history unavailable: '+(e.message||'Please retry.')}
+}
+async function refreshProfileActivityRank(){
+ const score=$('#profileActivityScore'),breakdown=$('#profileActivityBreakdown');if(!score||!breakdown)return;
+ if(!currentUser||!supabaseClient){score.textContent='Sign in required';breakdown.textContent='Sign in to calculate activity.';return}
+ score.textContent='Calculating…';
+ try{
+  const [{count:songs,error:songError},{count:moments,error:momentError},{count:followers,error:followError}]=await Promise.all([
+   supabaseClient.from('recordings').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id),
+   supabaseClient.from('moment_posts').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id),
+   supabaseClient.from('singer_follows').select('follower_id',{count:'exact',head:true}).eq('following_id',currentUser.id)
+  ]);
+  if(songError)throw songError;if(momentError)throw momentError;if(followError)throw followError;
+  const total=(songs||0)*10+(moments||0)*5+(followers||0)*2;
+  score.textContent=total.toLocaleString('en-IN')+' activity points';
+  breakdown.textContent='Songs: '+(songs||0)+' · Moments: '+(moments||0)+' · Followers: '+(followers||0);
+ }catch(e){score.textContent='Could not calculate';breakdown.textContent=e.message||'Please retry.'}
+}
+async function refreshProfileAlbums(){
+ const host=$('#profileAlbumList');if(!host)return;
+ if(!currentUser||!supabaseClient){host.textContent='Sign in to view your music collection.';return}
+ host.textContent='Loading your music…';
+ try{
+  const {data,error}=await supabaseClient.from('recordings').select('id,title,created_at,duration_seconds').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+  if(error)throw error;host.innerHTML='';
+  if(!data?.length){host.innerHTML='<p class="tiny-note">No saved performances yet. Record and save your first song.</p>';return}
+  data.forEach(item=>{const row=document.createElement('div');row.className='profile-song-row';const title=document.createElement('b');title.textContent=item.title||'My singing';const meta=document.createElement('small');meta.textContent=new Date(item.created_at).toLocaleDateString()+' · '+Math.max(1,Number(item.duration_seconds)||0)+' sec';row.append(title,meta);host.append(row)});
+ }catch(e){host.textContent='Could not load collection: '+(e.message||'Please retry.')}
+}
+$('#profileOpenWallet')?.addEventListener('click',()=>{if(!currentUser){openAuth('login');return}openDrawer();showDrawerPanel('recharge')});
+$('#profileOpenDrafts')?.addEventListener('click',()=>{showTab('sing');setTimeout(()=>$('#savedRecordings')?.scrollIntoView({behavior:'smooth',block:'center'}),120)});
 
 setAuthMethod('email');initAuth();
 // Sargam Studio is online-first: do not register an offline service worker.
