@@ -91,6 +91,8 @@
  </div>
  <div class="profile-songs-panel"><div class="section-head"><div><div class="eyebrow">YOUR MUSIC</div><h2>My Songs</h2></div><button class="text-btn" id="viewMyRecordings">View all</button></div><div id="profileSongPreview" class="profile-song-preview"><p class="tiny-note">Your saved recordings will appear here.</p></div></div>
  <div class="security-note"><b>🔒 Privacy first</b><p>Your account details are securely handled by Supabase Auth.</p></div>
+<section class="admin-entry" id="adminEntry" hidden><div class="section-head"><div><div class="eyebrow">STAFF TOOLS</div><h2>Admin Moderation</h2></div><button class="text-btn" id="openAdminPanel" type="button">Open</button></div></section>
+ <section class="admin-panel" id="adminPanel" hidden><div class="section-head"><div><div class="eyebrow">SARGAM SAFETY</div><h2>Report Review</h2></div><button class="text-btn" id="refreshAdminReports" type="button">↻ Refresh</button></div><p class="tiny-note" id="adminPanelNotice">Only approved moderators can view reports.</p><div id="adminReportsList" class="admin-reports-list"></div></section>
 </section>
 </main><footer>© 2026 Sargam Studio <span>Made for music lovers</span></footer>
 </div>
@@ -117,6 +119,14 @@
    <div class="recharge-options"><button data-recharge="50">₹50 <small>50 coins</small></button><button data-recharge="100">₹100 <small>100 coins</small></button><button data-recharge="200">₹200 <small>200 coins</small></button><button data-recharge="500">₹500 <small>500 coins</small></button></div>
    <p class="payment-note" id="paymentNote">Secure payment gateway is not connected yet. No payment will be taken from these buttons.</p>
    <h3 class="history-title">Recharge History</h3><div id="coinHistory" class="coin-history"><p class="tiny-note">Sign in to view your coin history.</p></div>
+  </section>
+  <button class="drawer-link" data-drawer-action="delete">🗑️ Delete Account <span>›</span></button>
+  <section class="drawer-panel" id="drawerDelete" hidden>
+   <h3>Delete Account</h3>
+   <p class="delete-warning">This permanently deletes your Sargam Studio account, profile, messages, Moments, wallet records and cloud recordings. This cannot be undone.</p>
+   <label>Type DELETE MY ACCOUNT to confirm<input id="deleteAccountConfirm" maxlength="18" autocomplete="off" placeholder="DELETE MY ACCOUNT"></label>
+   <button class="auth-submit danger-button" id="deleteAccountBtn" type="button" disabled>Delete my account permanently</button>
+   <p class="tiny-note">Files saved only on this device are not removed by this action.</p>
   </section>
   <div class="drawer-footer" id="drawerGuestNote">Sign in to edit your account and sync your wallet.</div>
  </aside>
