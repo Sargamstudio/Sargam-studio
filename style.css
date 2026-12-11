@@ -96,3 +96,6 @@
 .language-option{min-height:clamp(82px,12vh,116px)}
 .language-start{position:sticky;bottom:12px;z-index:2;margin-top:24px;align-self:flex-end}
 @media(max-width:360px){.language-option{min-height:78px}.language-art{font-size:30px}.language-label b{font-size:14px}}
+
+/* StarMaker-era five-tab bottom navigation for Sargam Studio */
+.app-shell{padding-bottom:94px}.tabs{position:fixed;z-index:15;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(496px,calc(100% - 24px));margin:0;padding:9px 5px calc(9px + env(safe-area-inset-bottom));border-radius:16px;background:#191522f5;border:1px solid #ffffff18;box-shadow:0 8px 30px #0008;backdrop-filter:blur(14px)}.tab{flex:1;min-width:0;gap:3px;font-size:20px}.tab span{height:23px;display:grid;place-items:center}.tab small{font-size:10px;font-weight:600;letter-spacing:.1px}.tab.active{color:#ff80b5}.party-actions{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.party-actions button{flex:1;min-width:130px}.page{padding-bottom:16px}
