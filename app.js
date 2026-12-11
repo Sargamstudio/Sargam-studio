@@ -266,17 +266,17 @@ let recordingsDb=null;
 function openRecordingsDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('SargamStudioLocal',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('recordings'))req.result.createObjectStore('recordings',{keyPath:'id'})};req.onsuccess=()=>{recordingsDb=req.result;resolve(recordingsDb)};req.onerror=()=>reject(req.error)})}
 function recordingsStore(mode='readonly'){return recordingsDb.transaction('recordings',mode).objectStore('recordings')}
 async function refreshSavedRecordings(){
- const host=$('#savedRecordings');host.innerHTML='';
+ const host=$('#savedRecordings');if(!host)return;host.innerHTML='';
  try{
-  let rows=[];
+  if(!recordingsDb)await openRecordingsDb();
+  const localRows=await new Promise((resolve,reject)=>{const q=recordingsStore().getAll();q.onsuccess=()=>resolve(q.result.map(x=>({...x,cloud:false})));q.onerror=()=>reject(q.error)});
+  let cloudRows=[];
   if(supabaseClient&&currentUser){
    const {data,error}=await supabaseClient.from('recordings').select('id,title,audio_path,mime_type,duration_seconds,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});
    if(error)throw error;
-   rows=(data||[]).map(x=>({...x,cloud:true,createdAt:new Date(x.created_at).getTime()}));
-  }else{
-   if(!recordingsDb)await openRecordingsDb();
-   rows=await new Promise((resolve,reject)=>{const q=recordingsStore().getAll();q.onsuccess=()=>resolve(q.result.sort((a,b)=>b.createdAt-a.createdAt));q.onerror=()=>reject(q.error)});
+   cloudRows=(data||[]).map(x=>({...x,cloud:true,createdAt:new Date(x.created_at).getTime()}));
   }
+  const rows=[...cloudRows,...localRows].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   if(!rows.length){host.innerHTML='<p class="tiny-note">No saved recordings yet. Record your voice and save it here.</p>';return}
   rows.forEach(item=>{
    const row=document.createElement('div');row.className='saved-record';
