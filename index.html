@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171026"><meta name="sargam-build" content="home-refresh-20261211"><meta name="description" content="Sargam Studio — sing, record and share your voice."><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=20261211-profile-2020-ui-22"><title>Sargam Studio</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171026"><meta name="sargam-build" content="home-refresh-20261211"><meta name="description" content="Sargam Studio — sing, record and share your voice."><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=20261211-party-room-design-23"><title>Sargam Studio</title>
 </head>
 <body>
 <section class="language-screen" id="languageScreen" aria-label="Choose your languages">
@@ -72,14 +72,27 @@
  <div class="party-room-help">Create a room at Level 0–50, with its own target. Up to 100 members can join; up to 8 microphones are active together, while others can listen.</div>
  <div class="section-head spaced"><div><div class="eyebrow">OPEN ROOMS</div><h2>Join singers</h2></div><button class="text-btn" id="refreshPartyBtn" type="button">↻ Refresh</button></div>
  <div id="partyRoomsList" class="party-rooms-list"><div class="empty-card"><div class="empty-icon">♫</div><b>Loading party rooms…</b></div></div>
- <div id="partyLivePanel" class="party-live-panel" hidden>
-  <div class="party-live-head"><div><div class="eyebrow">LIVE AUDIO ROOM</div><h2 id="partyLiveTitle">Sargam Party</h2><p id="partyLiveStatus">Connecting microphone…</p></div><span class="party-live-indicator">● LIVE</span></div>
-  
-  <div class="party-room-customize"><label class="profile-upload-btn">🖼 Set room photo/background<input id="partyBackgroundInput" type="file" accept="image/*" hidden></label></div>
-  <div class="party-social-tools"><button class="secondary" id="partyDuetBtn" type="button">🎤 Invite duet</button><button class="secondary" id="partyChatBtn" type="button">💬 Room message</button><button class="secondary" id="partyGiftBtn" type="button">🎁 Send gift</button></div>
-  <div id="partyRoomChat" class="party-room-chat" aria-live="polite"></div>
-  <div class="party-live-actions"><button class="primary" id="partyMicToggle" type="button">🎙 Mute mic</button><button class="secondary" id="partyLiveExit" type="button">Leave live mic</button></div>
-  <div class="party-live-people"><b>People in voice room</b><div id="partyLivePeople" class="party-live-people-list"></div></div>
+ <div id="partyLivePanel" class="party-live-panel party-room-screen" hidden>
+  <div class="party-room-screen-header">
+   <div class="party-room-owner-avatar" id="partyRoomOwnerAvatar">♫</div>
+   <div class="party-room-heading"><b id="partyLiveTitle">Singing &amp; Chill Party 🎤</b><small>ID: <strong id="partyLiveRoomCode">000000</strong> <span>•</span> <span id="partyOnlineCount">0 Online</span></small></div>
+   <button class="party-room-close" id="partyLiveExit" type="button" aria-label="Leave party room">×</button>
+  </div>
+  <div class="party-room-seat-grid" id="partySeatGrid" aria-label="Eight live microphone seats">
+   <div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div>
+  </div>
+  <div class="party-room-stage-meta"><span>🎙 Up to 8 live mics</span><span>👥 Up to 100 members</span></div>
+  <div class="party-room-customize"><label class="profile-upload-btn">🖼 Set room background<input id="partyBackgroundInput" type="file" accept="image/*" hidden></label></div>
+  <div class="party-room-chat-heading"><b>Room Chat</b><span id="partyLiveStatus">Connecting…</span></div>
+  <div id="partyRoomChat" class="party-room-chat party-room-chat-feed" aria-live="polite"><div class="party-chat-empty">Welcome! Say hello to everyone 👋</div></div>
+  <form class="party-room-compose" id="partyChatForm">
+   <input id="partyChatInput" maxlength="240" placeholder="Say something..." aria-label="Write a party message">
+   <button class="party-compose-mic" id="partyMicToggle" type="button" aria-label="Mute microphone">🎙</button>
+   <button class="party-compose-gift" id="partyGiftBtn" type="button" aria-label="Send free gift">🎁</button>
+   <button class="party-compose-send" type="submit" aria-label="Send message">➤</button>
+  </form>
+  <div class="party-room-footer-tools"><button class="secondary" id="partyDuetBtn" type="button">🎤 Invite duet</button><button class="secondary" id="partyChatBtn" type="button">💬 Quick message</button></div>
+  <div id="partyLivePeople" class="party-live-people-list" aria-label="Online members"></div>
   <div id="partyRemoteAudio" class="party-remote-audio" aria-label="Other singers audio"></div>
   <p class="party-live-note">Use headphones to reduce echo. Allow microphone access when your browser asks.</p>
  </div>
