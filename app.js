@@ -62,7 +62,7 @@ function renderSongs(target,filter='',category='Hot'){
 }
 function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
-$('#songSearch').addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch').addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
+$('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
 renderSongs('#homeSongs');renderSongs('#discoverSongs');
 
