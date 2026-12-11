@@ -663,3 +663,6 @@ footer{padding-bottom:88px!important;color:#aaa!important;background:#fff!import
 .profile-2020-tabs{display:flex;overflow-x:auto;white-space:nowrap;gap:0;padding:0 8px;border-bottom:1px solid #eee;scrollbar-width:none}
 .profile-2020-tabs button{flex:0 0 auto;min-width:64px;padding:13px 10px;border:0;border-bottom:2px solid transparent;background:#fff;color:#777;font-size:12px}
 .profile-2020-tabs button.active{color:#e34f79;border-bottom-color:#e34f79;font-weight:700}
+
+/* Classic Party Room presence states and mic queue */
+.party-live-person.is-speaker{background:#4c315d;border:1px solid #c17be9;color:#ffe2f5}.party-live-person.is-waiting{background:#443a20;border:1px solid #b58b38;color:#ffe6a6}.party-live-person.is-listener{background:#29263a;border:1px solid #45405d;color:#ddd6ec}.party-room-seat-grid.solo-mode{grid-template-columns:repeat(1,minmax(0,1fr));max-width:180px;margin-inline:auto}
