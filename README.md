@@ -16,6 +16,8 @@ The GitHub Pages deployment workflow completed successfully on 11 December 2026.
 - Browser microphone recording, playback and local audio download (microphone access requires HTTPS and user permission).
 - Supabase email/password authentication UI, session handling and account screens.
 - Supabase-backed singer discovery, follow relationships and Moment posts/interactions where the database schema and policies are installed.\n- Private one-to-one messages with recipient/sender-only Row Level Security and live message updates.
+- Account deletion through a JWT-verified Supabase Edge Function; it removes owned Storage objects before deleting the Auth user.
+- Admin moderation screen for approved admins/moderators to review reports, dismiss them, or remove a reported Moment. Actions are audited.
 - Private cloud recording upload/playback flow, subject to the Supabase Storage bucket and policies being configured.
 - Capacitor Android wrapper and an Android APK build workflow.
 - PWA manifest/service-worker files for supported browsers. The product is intended to be used online; offline functionality is not a project requirement.
@@ -39,8 +41,22 @@ Phone OTP requires the Supabase Phone provider and an SMS provider to be configu
 
 ## Not yet production-complete
 
-The current prototype is not a full StarMaker replacement. A licensed karaoke catalogue and timed lyrics, production-grade pitch correction/audio effects, synchronized duet/video recording, reliable live rooms, chat and notifications, moderation review tools, account deletion, payment gateway and coin-recharge fulfillment still require implementation, testing, and/or third-party services. Music must be properly licensed before public distribution.
+The current prototype is not a full StarMaker replacement. A licensed karaoke catalogue and timed lyrics, production-grade pitch correction/audio effects, synchronized duet/video recording, reliable live rooms, chat and notifications, a production admin workflow for user suspension/appeals, account deletion verification, payment gateway and coin-recharge fulfillment still require further implementation, testing, and/or third-party services. Music must be properly licensed before public distribution.
 
 ## Local preview
 
 Serve the repository root over localhost (for example, python -m http.server 8000) and open http://localhost:8000. Allow microphone access when recording.
+
+## Account deletion and admin access
+
+- Signed-in users can open the account menu and choose **Delete Account**. They must type the exact confirmation phrase before the server-side function removes their cloud Storage files and deletes their Auth account. Device-only recordings in that browser are not removed.
+- The `sargam-account-admin` Edge Function is deployed with JWT verification enabled. Never put the service-role key in the website.
+- The Admin Moderation panel is visible only to users with a row in `public.user_roles`. To assign the first admin, sign in to Supabase SQL Editor as the project owner and run the following after replacing the email with the owner's Sargam Studio login email:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin' from auth.users where lower(email) = lower('OWNER_LOGIN_EMAIL')
+on conflict (user_id) do update set role = excluded.role;
+```
+
+- Admin/moderator roles are intentionally not assignable from the public app. The panel supports viewing reports, marking them reviewed, dismissing them, and deleting reported Moment posts. More advanced user suspension and appeal workflows are not yet implemented.
