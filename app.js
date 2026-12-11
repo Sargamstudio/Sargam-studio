@@ -335,8 +335,8 @@ async function refreshPartyRooms(){
    const icon=document.createElement('div');icon.className='party-room-icon';icon.textContent='♫';
    const info=document.createElement('div');info.className='party-room-info';
    const title=document.createElement('b');title.textContent=room.room_name;
-   const meta=document.createElement('small');const level=Number(room.room_level||0),points=Number(room.room_points||0),target=(level+1)*1000;meta.textContent=(room.host_id===currentUser.id?'Your room':'Sargam singer')+' · '+count+'/'+room.max_members+' members · Level '+level;const progress=document.createElement('div');progress.className='party-level-progress';const progressLabel=document.createElement('small');progressLabel.textContent='Level '+level+' target: '+target.toLocaleString()+' points · '+points.toLocaleString()+' points';const progressTrack=document.createElement('div');progressTrack.className='party-level-track';const progressFill=document.createElement('i');progressFill.style.width=Math.min(100,points/target*100)+'%';progressTrack.append(progressFill);progress.append(progressLabel,progressTrack);
-   info.append(title,meta,progress);top.append(icon,info);
+   const meta=document.createElement('small');const level=Number(room.room_level||1),points=Number(room.room_points||0);meta.textContent=(room.host_id===currentUser.id?'Your room':'Sargam singer')+' · '+count+'/'+room.max_members+' members · Level '+level+' · '+points.toLocaleString()+' room points';
+   info.append(title,meta);top.append(icon,info);
    const code=document.createElement('div');code.className='party-room-code';code.textContent='ROOM CODE  '+room.room_code;
    const actions=document.createElement('div');actions.className='party-room-actions';
    const action=document.createElement('button');action.className=joined?'secondary':'primary';action.textContent=joined?'Leave room':'Join room';
@@ -367,7 +367,7 @@ $('#createPartyBtn')?.addEventListener('click',async()=>{
  if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){toast('Photo URL http ya https se shuru hona chahiye.','error');return}
  try{
   const {data:room,error}=await supabaseClient.from('party_rooms').insert({
-   host_id:currentUser.id,room_name:roomName,room_level:3,max_members:80,room_mode:modeInput,
+   host_id:currentUser.id,room_name:roomName,room_level:1,max_members:80,room_mode:modeInput,
    room_photo_url:photoUrl||null,room_announcement:announcement,join_policy:joinMap[joinInput],
    sing_policy:singMap[singInput],room_language:language
   }).select('id,room_code').single();
