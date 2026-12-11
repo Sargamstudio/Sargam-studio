@@ -10,6 +10,7 @@ on:
       - 'sw.js'
       - 'package.json'
       - 'capacitor.config.json'
+      - 'scripts/check-ui.js'
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
