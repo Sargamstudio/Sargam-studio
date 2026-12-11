@@ -29,6 +29,13 @@ The GitHub Pages deployment workflow completed successfully on 11 December 2026.
 - Live audio uses browser WebRTC with STUN by default. Some mobile/carrier networks require a TURN relay; configure `turnServers` in `config.js` with your TURN provider's ICE server details for reliable cross-network audio. Do not publish long-lived TURN credentials in a public repository; use short-lived credentials from a backend for production.
 - The website can create/join rooms and show presence, but real two-device audio must be tested on separate networks before calling the live room production-ready.
 
+### Coin recharge and payment safety
+
+- Recharge buttons now open Razorpay Checkout through the JWT-protected `sargam-recharge` Edge Function.
+- The server verifies the Razorpay signature and confirms the captured payment amount before calling the restricted, idempotent wallet-credit function. Browser users cannot directly write wallet balances.
+- To enable real payments, add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` as Supabase Edge Function secrets for this project. Never put the secret in `config.js`, GitHub, or chat. Until those merchant API keys are configured, the recharge endpoint intentionally returns a clear disabled message and does not charge anyone.
+- A live payment has not been tested because merchant credentials and account activation are not available in this workspace.
+
 ## Android APK
 
 The repository includes .github/workflows/android-apk.yml. It builds a debug APK and uploads it as a GitHub Actions artifact when manually run or when the configured app files change. A successful website deployment does not itself mean that a new APK has been built. Debug APKs are for testing, not Play Store release.
