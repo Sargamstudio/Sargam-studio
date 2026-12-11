@@ -18,6 +18,8 @@ const requiredIds = [
   'createPartyBtn', 'joinPartyBtn', 'refreshPartyBtn',
   'partyMicToggle', 'partyLiveExit', 'partyLivePanel',
   'partyLiveStatus', 'partyLivePeople', 'partyRemoteAudio',
+  'googleLogin', 'facebookLogin', 'phoneLogin', 'emailLogin', 'termsAgree',
+  'authEmail', 'authPhone', 'authOtp', 'authDetailMessage', 'resendOtp',
 ];
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 const drawerActions = [...html.matchAll(/\bdata-drawer-action=["']([^"']+)["']/g)].map((m) => m[1]);
@@ -40,4 +42,24 @@ if (!app.includes("document.getElementById('page-'+name)")) {
   console.error('Navigation must validate the destination page before switching.');
   process.exit(1);
 }
-console.log('Sargam UI checks passed: unique IDs, navigation routes, drawer panels, core controls, language dictionaries and selector usage.');
+const choiceStart = html.indexOf('id="authChoiceActions"');
+const consentPosition = html.indexOf('id="termsAgree"');
+const detailPosition = html.indexOf('id="authDetail"');
+if (!(choiceStart >= 0 && consentPosition > choiceStart && consentPosition < detailPosition && !html.slice(choiceStart, detailPosition).includes('id="termsAgree"'))) {
+  console.error('Terms consent must remain visible for both social and email/phone auth screens.');
+  process.exit(1);
+}
+if (!app.includes("auth.signInWithOAuth({provider:'google'") || !app.includes("auth.signInWithOAuth({provider:'facebook'")) {
+  console.error('Google and Facebook OAuth handlers are required.');
+  process.exit(1);
+}
+if (!app.includes("auth.signInWithOtp({phone") || !app.includes("auth.verifyOtp({phone,token,type:'sms'})")) {
+  console.error('Phone OTP send and verify handlers are required.');
+  process.exit(1);
+}
+const authSubmit = app.slice(app.indexOf("$('#authForm').addEventListener"), app.indexOf("$('#resendOtp').onclick"));
+if (!authSubmit.includes("$('#authDetailMessage').textContent=err.message")) {
+  console.error('Authentication errors must be visible in the open auth form.');
+  process.exit(1);
+}
+console.log('Sargam UI checks passed: unique IDs, navigation routes, drawer panels, core controls, language dictionaries, OAuth/phone OTP wiring, visible consent and auth feedback.');
