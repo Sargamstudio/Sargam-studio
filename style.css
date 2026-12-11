@@ -37,3 +37,31 @@
 .language-start{align-self:flex-end;margin:24px 0 0;padding:16px 25px;border:0;border-radius:40px;background:#ef477d;color:white;font-size:19px;font-weight:700;box-shadow:0 5px 14px #ef477d30}
 .language-start span{font-size:27px;vertical-align:-2px;margin-left:15px}
 @media(max-width:420px){.language-content{padding:28px 16px 22px}.language-subtitle{margin-bottom:28px}.language-grid{gap:12px 10px}.language-option{min-height:100px;padding:10px 8px;gap:7px}.language-option.selected{padding:9px 7px}.language-art{font-size:34px;width:66px}.language-label b{font-size:16px}.language-label small{font-size:13px}.language-check{width:21px;height:21px;right:7px;bottom:7px}.language-start{font-size:17px;padding:13px 22px}}
+
+/* StarMaker-inspired login choice bottom sheet, Sargam branding */
+.auth-choice-sheet{background:#fff;color:#333;border:0;border-radius:28px 28px 0 0;padding:20px 20px 28px;width:min(100%,520px);max-height:88vh;box-shadow:0 -12px 50px #0002}
+.auth-backdrop{background:#0008;align-items:flex-end;padding:0}
+.choice-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 48px}
+.choice-heading b{font-size:17px;font-weight:500;text-align:center;flex:1}
+.choice-headphone{font-size:29px;color:#333}
+.auth-choice-sheet .icon-close{background:transparent;color:#999;border:0;font-size:30px}
+.auth-choice-actions{display:flex;flex-direction:column;gap:14px;padding:0 3px}
+.social-login{position:relative;min-height:54px;border:0;border-radius:36px;font-size:16px;font-weight:700}
+.google-login,.email-login{background:#f5f5f5;color:#333}
+.facebook-login{background:#0879e9;color:#fff}
+.google-mark,.facebook-mark,.email-mark{position:absolute;left:24px;top:50%;transform:translateY(-50%);font-weight:800;font-size:27px}
+.google-mark{font-family:Arial;color:#4285f4}.facebook-mark{font-family:Arial;font-size:34px;color:white}.email-mark{color:#ef477d}
+.choice-or{display:flex;align-items:center;gap:15px;justify-content:center;color:#999;margin:3px auto 0;width:55%}
+.choice-or span{height:1px;background:#eee;flex:1}
+.phone-login{width:72px;height:72px;border:0;border-radius:50%;background:#f7f7f7;color:#ef477d;font-size:28px;align-self:center}
+.terms-choice{display:flex;align-items:flex-start;gap:9px;color:#999;font-size:12px;line-height:1.55;margin:36px 4px 0}
+.terms-choice input{width:19px;height:19px;accent-color:#ed4b82;flex-shrink:0}
+.terms-choice a{color:#d75a83;text-decoration:underline}
+.auth-choice-sheet .auth-message{color:#ad4168;font-size:12px;text-align:center;min-height:0}
+.auth-choice-sheet .auth-detail{color:#333}
+.auth-choice-sheet .auth-detail .auth-head h3{color:#333}
+.auth-choice-sheet .auth-detail .auth-form label{color:#555}
+.auth-choice-sheet .auth-detail .auth-form input{background:#fafafa;color:#222;border-color:#ddd}
+.auth-choice-sheet .auth-detail .auth-methods button{color:#444}
+.auth-choice-sheet .auth-detail .auth-hint{color:#888}
+@media(max-height:760px){.choice-heading{margin-bottom:25px}.terms-choice{margin-top:18px}.auth-choice-actions{gap:10px}}
