@@ -1,7 +1,5 @@
 name: Deploy Sargam Studio website
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
