@@ -1083,7 +1083,7 @@ async function refreshMyProfileMoments(){
  if(old)old.remove();
  const host=document.createElement('div');host.className='profile-moments-list';host.innerHTML='<p class="tiny-note">Loading your Moments…</p>';panel.append(host);
  try{
-  const {data,error}=await supabaseClient.from('moments').select('id,caption,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+  const {data,error}=await supabaseClient.from('moment_posts').select('id,caption,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   host.innerHTML='';
   if(!data?.length){host.innerHTML='<div class="profile-info-card"><b>No Moments yet</b><p>Share your first update from the Moment tab.</p><button class="primary" type="button" data-open-main-tab="moment">Open Moments</button></div>';host.querySelector('[data-open-main-tab]')?.addEventListener('click',()=>showTab('moment'));return}
