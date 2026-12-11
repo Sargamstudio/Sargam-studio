@@ -1103,7 +1103,7 @@ async function refreshProfileGiftHistory(){
    supabaseClient.from('coin_transactions').select('id,amount_paise,coins,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20)
   ]);
   if(walletError)throw walletError;if(error)throw error;
-  balance.textContent=Number(wallet?.coin_balance||0).toLocaleString('en-IN')+' coins';
+  balance.textContent=Number(wallet?.coin_balance||0).toLocaleString('en-IN')+' coins';const coinStat=$('#profileCoinValue');if(coinStat)coinStat.textContent=Number(wallet?.coin_balance||0).toLocaleString('en-IN');
   host.innerHTML='';
   if(!rows?.length){host.innerHTML='<p class="tiny-note">No wallet transactions yet.</p>';return}
   rows.forEach(item=>{const row=document.createElement('div');row.className='profile-connection-row';const left=document.createElement('b');left.textContent=(Number(item.coins)||0)+' coins';const right=document.createElement('small');right.textContent=item.status+' · '+new Date(item.created_at).toLocaleDateString();row.append(left,right);host.append(row)});
@@ -1121,7 +1121,7 @@ async function refreshProfileActivityRank(){
   ]);
   if(songError)throw songError;if(momentError)throw momentError;if(followError)throw followError;
   const total=(songs||0)*10+(moments||0)*5+(followers||0)*2;
-  score.textContent=total.toLocaleString('en-IN')+' activity points';
+  score.textContent=total.toLocaleString('en-IN')+' activity points';const rankStat=$('#profileRankValue');if(rankStat)rankStat.textContent=total.toLocaleString('en-IN');
   breakdown.textContent='Songs: '+(songs||0)+' · Moments: '+(moments||0)+' · Followers: '+(followers||0);
  }catch(e){score.textContent='Could not calculate';breakdown.textContent=e.message||'Please retry.'}
 }
