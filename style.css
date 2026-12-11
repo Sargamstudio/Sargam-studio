@@ -209,3 +209,55 @@
 .admin-report-actions{display:flex;flex-wrap:wrap;gap:7px}
 .admin-action{border:1px solid #76528f;border-radius:9px;background:#352342;color:#f5d8ff;padding:8px 10px;font-size:10px;font-weight:700}
 .admin-action:disabled{opacity:.5}
+
+
+/* Sargam Studio 2020-inspired discovery refresh */
+:root{--pink:#ff4d9b;--violet:#8c5cff;--bg:#0e0b18}
+body{background:#0e0b18}
+.app-shell{max-width:520px;background:linear-gradient(180deg,#171026 0%,#100d1b 34%,#0e0b18 100%);padding-bottom:92px}
+.topbar{height:64px;position:sticky;top:0;z-index:12;background:#151022f2;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff12}
+.brand-mark{box-shadow:0 6px 18px #d74c9c55}
+main{padding:0 15px}
+.starmaker-hero{min-height:252px;margin:14px 0 18px;padding:22px 18px 14px;border:1px solid #8051a855;border-radius:22px;background:radial-gradient(circle at 85% 35%,#7543a7 0,transparent 36%),linear-gradient(120deg,#351c50 0%,#251b45 55%,#1b1b3d 100%);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 16px 35px #0005}
+.hero-copy{position:relative;z-index:2;max-width:76%}
+.hero-live-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:20px;background:#ffffff14;color:#f9c9e6;font-size:8px;font-weight:800;letter-spacing:1.2px}
+.hero-live-pill i{width:6px;height:6px;border-radius:50%;background:#ff5c9f;box-shadow:0 0 9px #ff5c9f}
+.starmaker-hero h1{font-size:30px;line-height:1.08;margin:13px 0 8px}
+.starmaker-hero h1 span{background:linear-gradient(90deg,#ff9bc6,#c1a2ff);color:transparent;background-clip:text}
+.starmaker-hero p{font-size:11px;line-height:1.55;color:#e0d2ee;margin:0 0 13px;max-width:245px}
+.hero-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-actions .primary{padding:11px 12px;font-size:11px}
+.hero-actions .primary span{margin-left:7px}
+.hero-secondary{padding:10px 13px;border-radius:12px;border:1px solid #ffffff48;background:#ffffff12;color:#fff;font-weight:700;font-size:11px}
+.hero-stage-art{position:absolute;right:8px;top:36px;width:145px;height:155px;pointer-events:none}
+.stage-disc{position:absolute;right:9px;top:20px;width:116px;height:116px;border-radius:50%;display:grid;place-items:center;font-size:48px;color:#fff;background:radial-gradient(circle,#f9c0e5 0 6%,#9d61cf 7% 23%,#35214e 24% 34%,#e95da7 35% 38%,#382454 39% 100%);box-shadow:0 0 38px #e25ba477,inset 0 0 0 7px #ffffff18}
+.stage-ring{position:absolute;inset:2px 0 0 0;border:1px solid #ffffff45;border-radius:50%;transform:rotate(-24deg) scale(.95,1.1)}
+.stage-note{position:absolute;color:#ffc4e4;font-size:24px;text-shadow:0 4px 14px #0008}.note-a{top:0;right:0}.note-b{bottom:1px;left:1px;color:#d3b6ff}
+.hero-bottom-line{position:relative;z-index:2;display:flex;gap:18px;padding-top:12px;margin-top:12px;border-top:1px solid #ffffff22;color:#e8d8f4;font-size:9px;font-weight:700}
+.tabs{position:fixed;z-index:30;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);margin:0;padding:9px 8px max(10px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border:1px solid #ffffff16;border-bottom:0;background:#171225f5;backdrop-filter:blur(18px);box-shadow:0 -9px 30px #0007}
+.tab{min-width:52px;gap:3px;font-size:19px}.tab small{font-size:9px;font-weight:700}.tab.active{color:#ff83bd}
+.page{padding-bottom:18px}
+.moment-top{padding-top:3px}
+.moment-brand h1{font-size:25px}
+.home-promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0 19px}
+.promo-tile{min-height:72px;display:flex;align-items:center;gap:9px;padding:11px;border:1px solid #ffffff16;border-radius:15px;color:#fff;text-align:left;background:linear-gradient(135deg,#342044,#211b34)}
+.promo-tile:nth-child(3){grid-column:1/-1;min-height:60px;background:linear-gradient(110deg,#24224a,#302044)}
+.promo-icon{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:12px;background:#ffffff16;font-size:19px}
+.promo-tile b,.promo-tile small{display:block}.promo-tile b{font-size:11px}.promo-tile small{font-size:9px;color:#bcb0ce;margin-top:4px}.promo-tile i{margin-left:auto;font-style:normal;color:#ff9acb;font-size:22px}
+.home-trending-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 12px}
+.home-trending-head small{font-size:8px;letter-spacing:1.3px;color:#c4a5ee;font-weight:800}
+.home-trending-head h2{font-size:17px;margin:4px 0 0}
+.trending-spark{font-size:26px;color:#ff85bc}
+.moment-welcome-card{border:1px solid #8b5aa855;background:radial-gradient(circle at 90% 10%,#9b4f9a55,transparent 42%),linear-gradient(120deg,#2e2048,#1c1b36);box-shadow:0 10px 26px #0004}
+.moment-quick{border:1px solid #ffffff18;background:linear-gradient(145deg,#29203d,#1b1729)}
+.moment-section-head h2{font-size:19px}
+.music-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.music-category{white-space:nowrap;border:1px solid #ffffff1b;background:#211a30;color:#bcb2cb;border-radius:20px;padding:8px 12px;font-size:10px;font-weight:700}
+.music-category.active{background:linear-gradient(100deg,#9b4de5,#e44f9c);border-color:transparent;color:#fff}
+.starmaker-song-list{gap:8px}
+.starmaker-song-list .song{border-radius:13px;background:#1b1729;border:1px solid #ffffff12;padding:9px}
+.starmaker-song-list .song-art{background:linear-gradient(135deg,#6d4ba8,#d94e9a);box-shadow:inset 0 0 0 1px #ffffff25}
+.starmaker-song-list .song-info b{font-size:11px}
+.starmaker-song-list .song-info small{font-size:9px}
+.starmaker-song-list .song button{background:#37213f;border-color:#7d4d87;color:#ffc4e0}
+@media(max-width:380px){.starmaker-hero{padding:18px 14px 12px}.starmaker-hero h1{font-size:27px}.hero-copy{max-width:79%}.hero-stage-art{right:0;transform:scale(.82);transform-origin:top right}.hero-bottom-line{gap:11px}.promo-tile{padding:9px;gap:7px}}
