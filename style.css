@@ -155,3 +155,17 @@
 .party-live-people>b{font-size:12px}.party-live-people-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .party-live-person{padding:7px 10px;border-radius:20px;background:#3a2949;color:#f7d8ee;font-size:10px}
 .party-remote-audio{display:none}.party-live-note{font-size:10px;color:#a99bb6;line-height:1.5;margin:12px 0 0}
+
+/* Moment social feed */
+.moment-composer{margin:20px 0;padding:16px;border:1px solid #49365f;border-radius:17px;background:linear-gradient(145deg,#241b35,#1b1729)}
+.moment-composer-title b,.moment-composer-title small{display:block}.moment-composer-title b{font:600 16px Outfit}.moment-composer-title small{margin-top:4px;color:var(--muted);font-size:10px}
+.moment-composer textarea{display:block;width:100%;resize:vertical;margin:13px 0 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#100d1c;color:#fff;font:13px/1.5 'DM Sans',sans-serif;outline:none}
+.moment-composer textarea:focus{border-color:#b477ff}.moment-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}.moment-composer-bottom small{color:var(--muted);font-size:9px}
+.moment-posts{display:grid;gap:12px;margin-bottom:24px}.moment-post{padding:15px;border:1px solid #ffffff12;border-radius:16px;background:var(--panel)}
+.moment-post-head{display:flex;align-items:center;gap:10px}.moment-post-avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ed589d,#7955c9);font-weight:800}
+.moment-post-identity{flex:1;min-width:0}.moment-post-identity b,.moment-post-identity small{display:block}.moment-post-identity b{font-size:12px}.moment-post-identity small{margin-top:3px;font-size:9px;color:var(--muted)}
+.moment-delete{border:0;background:transparent;color:#bda4d0;font-size:10px}.moment-post-caption{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 0}
+.moment-post-actions{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.moment-like{border:0;background:transparent;color:#d9cde9;font-size:11px;padding:3px 0}.moment-like.liked{color:#ff70ad}.moment-comment-count{font-size:10px;color:var(--muted)}
+.moment-comments{display:grid;gap:6px;padding:9px 0}.moment-comment{margin:0;font-size:10px;line-height:1.5;color:#d5cadd;overflow-wrap:anywhere}.moment-comment b{color:#ffb1d0}
+.moment-comment-form{display:flex;gap:7px}.moment-comment-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:#100d1c;color:white;padding:10px;font:11px 'DM Sans'}.moment-comment-form button{border:1px solid #704a89;background:#352342;color:#ffb8d8;border-radius:10px;padding:0 13px;font-size:10px;font-weight:700}
