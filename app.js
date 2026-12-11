@@ -17,6 +17,7 @@ if(languageScreen){
   if(!chosen.length){toast('Please select at least one language.');return}
   localStorage.setItem('sargamLanguages',JSON.stringify(chosen));
   languageScreen.hidden=true;
+  if(!currentUser)openAuth('login');
   toast('Your languages are saved!');
  });
 }
