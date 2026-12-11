@@ -53,6 +53,13 @@
  <div class="party-room-help">Create a room and share its 6-character code with friends. Sign in is required.</div>
  <div class="section-head spaced"><div><div class="eyebrow">OPEN ROOMS</div><h2>Join singers</h2></div><button class="text-btn" id="refreshPartyBtn" type="button">↻ Refresh</button></div>
  <div id="partyRoomsList" class="party-rooms-list"><div class="empty-card"><div class="empty-icon">♫</div><b>Loading party rooms…</b></div></div>
+ <div id="partyLivePanel" class="party-live-panel" hidden>
+  <div class="party-live-head"><div><div class="eyebrow">LIVE AUDIO ROOM</div><h2 id="partyLiveTitle">Sargam Party</h2><p id="partyLiveStatus">Connecting microphone…</p></div><span class="party-live-indicator">● LIVE</span></div>
+  <div class="party-live-actions"><button class="primary" id="partyMicToggle" type="button">🎙 Mute mic</button><button class="secondary" id="partyLiveExit" type="button">Leave live mic</button></div>
+  <div class="party-live-people"><b>People in voice room</b><div id="partyLivePeople" class="party-live-people-list"></div></div>
+  <div id="partyRemoteAudio" class="party-remote-audio" aria-label="Other singers audio"></div>
+  <p class="party-live-note">Use headphones to reduce echo. Allow microphone access when your browser asks.</p>
+ </div>
 </section>
 <section class="page" id="page-sing"><div class="eyebrow">SINGING ROOM</div><h2>Make it yours.</h2><div class="record-card"><div class="record-art">♫</div><div class="record-meta"><small>NOW SELECTED</small><b id="selectedTitle">Original vocal practice</b><span id="selectedArtist">Sargam Studio demo</span></div><button class="change-btn" data-tab="discover">Change</button></div><div class="lyrics-box"><div class="eyebrow">PRACTICE LYRICS</div><p>Find your rhythm, let it flow<br>Every little note can glow<br>Your voice can tell a story<br>Sing your way to glory</p><small>Original practice lyrics · Not a commercial song</small></div><div class="record-controls"><div class="level" id="level"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="timer" id="timer">00:00</div><button class="record-btn" id="recordBtn" aria-label="Start recording"><span></span></button><div class="record-status" id="recordStatus">Tap the mic to start recording</div><div class="record-actions"><button class="secondary" id="playBtn" disabled>▶ Play recording</button><button class="secondary" id="downloadBtn" disabled>↓ Save audio</button></div>
 <div class="record-actions"><button class="secondary" id="keepRecordingBtn" disabled>＋ Save in My recordings</button></div>
