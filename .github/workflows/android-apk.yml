@@ -23,6 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check app syntax
+        run: node --check app.js
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
