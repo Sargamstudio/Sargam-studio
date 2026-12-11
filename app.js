@@ -283,7 +283,7 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null,roomMode='mult
  if(activeParty)await leavePartyLive();
  try{
   $('#partyLivePanel').hidden=false;$('#partyLiveTitle').textContent=roomName||'Sargam Party';$('#partyLiveRoomCode').textContent=roomCode||'000000';$('#partyLiveStatus').textContent='Joining as listener…';
-  partyMuted=true;const {data:roomRules,error:rulesError}=await supabaseClient.from('party_rooms').select('sing_policy').eq('id',roomId).single();if(rulesError)throw rulesError;activeParty={roomId,roomCode,roomName,hostId,memberRole,singPolicy:roomRules?.sing_policy||'anyone'};partySongQueue=[];renderPartySongQueue();renderPartyRoomMode(roomMode,false);
+  partyMuted=true;const {data:roomRules,error:rulesError}=await supabaseClient.from('party_rooms').select('sing_policy,room_photo_url').eq('id',roomId).single();if(rulesError)throw rulesError;activeParty={roomId,roomCode,roomName,hostId,memberRole,singPolicy:roomRules?.sing_policy||'anyone',roomPhotoUrl:roomRules?.room_photo_url||null};const roomAvatar=$('#partyRoomOwnerAvatar');if(roomAvatar){roomAvatar.style.backgroundImage=roomRules?.room_photo_url?'url("'+roomRules.room_photo_url.replace(/"/g,'%22')+'")':'';roomAvatar.style.backgroundSize='cover';roomAvatar.style.backgroundPosition='center';roomAvatar.textContent=roomRules?.room_photo_url?'':'♫'}partySongQueue=[];renderPartySongQueue();renderPartyRoomMode(roomMode,false);
   $('#partyMicToggle').textContent='🎤';$('#partyMicToggle').setAttribute('aria-label','Request microphone');$('#partyMicToggle').classList.remove('muted');
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
@@ -349,6 +349,14 @@ async function refreshPartyRooms(){
   });
  }catch(e){host.innerHTML='';const card=document.createElement('div');card.className='empty-card app-error-card';const title=document.createElement('b');title.textContent='Could not load party rooms';const detail=document.createElement('p');detail.textContent=String(e.message||e);const retry=document.createElement('button');retry.className='secondary';retry.textContent='Try again';retry.addEventListener('click',refreshPartyRooms);card.append(title,detail,retry);host.append(card);showAppError('Party rooms could not load',e)}
 }
+function choosePartyCoverFile(){
+ return new Promise(resolve=>{
+  const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';
+  input.addEventListener('change',()=>resolve(input.files?.[0]||null),{once:true});
+  input.addEventListener('cancel',()=>resolve(null),{once:true});
+  input.click();
+ });
+}
 $('#createPartyBtn')?.addEventListener('click',async()=>{
  if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to create a party.');return}
  const roomName=(prompt('Room Name:','Sargam Party')||'').trim().slice(0,50);if(!roomName)return;
@@ -363,17 +371,32 @@ $('#createPartyBtn')?.addEventListener('click',async()=>{
  const language=(prompt('Room Language:','Hindi')||'Hindi').trim().slice(0,30);if(!language)return;
  const announcement=(prompt('Room Announcement (kam se kam 30 characters):','Welcome to our Sargam Party Room! Please respect everyone and enjoy singing together.')||'').trim().slice(0,500);
  if(announcement.length<30){toast('Room announcement kam se kam 30 characters ka hona chahiye.','error');return}
- const photoUrl=(prompt('Room Cover Photo URL (optional, blank chhod sakte hain):','')||'').trim();
- if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){toast('Photo URL http ya https se shuru hona chahiye.','error');return}
  try{
   const {data:room,error}=await supabaseClient.from('party_rooms').insert({
    host_id:currentUser.id,room_name:roomName,room_level:1,max_members:80,room_mode:modeInput,
-   room_photo_url:photoUrl||null,room_announcement:announcement,join_policy:joinMap[joinInput],
+   room_announcement:announcement,join_policy:joinMap[joinInput],
    sing_policy:singMap[singInput],room_language:language
   }).select('id,room_code').single();
   if(error)throw error;
   const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'host'});
   if(joinError)throw joinError;
+  if(confirm('Room cover photo add karna hai?')){
+   const coverFile=await choosePartyCoverFile();
+   if(coverFile){
+    if(!['image/jpeg','image/png','image/webp'].includes(coverFile.type)||coverFile.size>5*1024*1024){toast('JPG, PNG ya WEBP photo 5 MB se chhoti honi chahiye.','error')}
+    else{
+     const ext=coverFile.type==='image/png'?'png':coverFile.type==='image/webp'?'webp':'jpg';
+     const path=currentUser.id+'/'+room.id+'.'+ext;
+     const {error:uploadError}=await supabaseClient.storage.from('party-room-covers').upload(path,coverFile,{upsert:true,contentType:coverFile.type});
+     if(uploadError)showAppError('Room photo upload nahi hua',uploadError);
+     else{
+      const {data:publicData}=supabaseClient.storage.from('party-room-covers').getPublicUrl(path);
+      const {error:photoError}=await supabaseClient.from('party_rooms').update({room_photo_url:publicData.publicUrl}).eq('id',room.id);
+      if(photoError)showAppError('Room photo save nahi hua',photoError);
+     }
+    }
+   }
+  }
   await refreshPartyRooms();alert('Party Room ban gaya! Room ID: '+room.room_code);
   toast('Party Room created.');openPartyLive(room.id,room.room_code,roomName,currentUser.id,modeInput,'host');
  }catch(e){showAppError('Could not create party',e)}
