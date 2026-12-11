@@ -763,7 +763,44 @@ $('#clearMessageSearch')?.addEventListener('click',()=>{$('#messageSearch').valu
 $('#messageSendForm')?.addEventListener('submit',sendDirectMessage);
 $('#messageBackBtn')?.addEventListener('click',()=>{activeMessageUser=null;$('#messageThreadPanel').hidden=true;$('#messageConversations').hidden=false;refreshMessageConversations()});
 
-async function initAuth(){if(!authConfigured()){updateProfile(null);return}try{supabaseClient=window.supabase.createClient(window.SARGAM_CONFIG.supabaseUrl,window.SARGAM_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.access_token)await supabaseClient.realtime.setAuth(data.session.access_token);updateProfile(data.session?.user||null);if(data.session?.user)setupMessageRealtime();supabaseClient.auth.onAuthStateChange((event,session)=>{if(session?.access_token)supabaseClient.realtime.setAuth(session.access_token).catch(e=>console.warn('Realtime auth refresh failed',e));updateProfile(session?.user||null);if(session?.user)setupMessageRealtime();else if(messageRealtimeChannel){supabaseClient.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null;activeMessageUser=null;}if(event==='PASSWORD_RECOVERY'){openAuth('recovery');$('#authDetailMessage').textContent='Enter a new password for your account.';return}if(session?.user&&event!=='PASSWORD_RECOVERY'){closeAuth();if(event==='SIGNED_IN'){showTab('profile');refreshPartyRooms()}}})}catch(e){console.error('Auth initialization failed',e);toast('Account service could not connect. Please try again later.')}}
+async function ensureSupabaseLibrary(){
+ if(window.supabase?.createClient)return;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://unpkg.com/@supabase/supabase-js@2';
+  script.async=true;
+  script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('Supabase SDK loaded but createClient is missing'));
+  script.onerror=()=>reject(new Error('Could not load Supabase SDK from either CDN'));
+  document.head.appendChild(script);
+ });
+}
+async function initAuth(){
+ try{
+  if(!window.SARGAM_CONFIG?.supabaseUrl||!window.SARGAM_CONFIG?.supabaseAnonKey)throw new Error('Cloud configuration is missing (config.js).');
+  await ensureSupabaseLibrary();
+  supabaseClient=window.supabase.createClient(window.SARGAM_CONFIG.supabaseUrl,window.SARGAM_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  updateProfile(data.session?.user||null);
+  if(data.session?.user){
+   try{setupMessageRealtime()}catch(realtimeError){console.warn('Message realtime setup skipped',realtimeError)}
+  }
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+   updateProfile(session?.user||null);
+   if(session?.user){try{setupMessageRealtime()}catch(realtimeError){console.warn('Message realtime setup skipped',realtimeError)}}
+   else if(messageRealtimeChannel){supabaseClient.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null;activeMessageUser=null;}
+   if(event==='PASSWORD_RECOVERY'){openAuth('recovery');$('#authDetailMessage').textContent='Enter a new password for your account.';return}
+   if(session?.user&&event!=='PASSWORD_RECOVERY'){closeAuth();if(event==='SIGNED_IN'){showTab('profile');refreshPartyRooms()}}
+  });
+ }catch(e){
+  console.error('Auth initialization failed',e);
+  const detail=String(e?.message||e||'Unknown connection error');
+  const message='Account service could not connect: '+detail;
+  const authMessage=$('#authMessage');if(authMessage)authMessage.textContent=message;
+  const authDetailMessage=$('#authDetailMessage');if(authDetailMessage)authDetailMessage.textContent=message;
+  toast(message,'error');
+ }
+}
 
 $('#profileSettingsBtn').onclick=()=>{if(currentUser){openDrawer();showDrawerPanel('profile')}else openAuth('login')};$('#viewMyRecordings').onclick=()=>{showTab('sing');setTimeout(()=>$('#savedRecordings')?.scrollIntoView({behavior:'smooth',block:'center'}),120)};
 $('#signupBtn').onclick=()=>{if(!authConfigured()){toast('Supabase connection is missing from this app build.');return}openAuth('login')};
