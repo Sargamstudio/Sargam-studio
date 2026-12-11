@@ -1136,6 +1136,13 @@ async function refreshProfileAlbums(){
   data.forEach(item=>{const row=document.createElement('div');row.className='profile-song-row';const title=document.createElement('b');title.textContent=item.title||'My singing';const meta=document.createElement('small');meta.textContent=new Date(item.created_at).toLocaleDateString()+' · '+Math.max(1,Number(item.duration_seconds)||0)+' sec';row.append(title,meta);host.append(row)});
  }catch(e){host.textContent='Could not load collection: '+(e.message||'Please retry.')}
 }
+document.querySelectorAll('[data-profile-shortcut]').forEach(button=>button.addEventListener('click',()=>{
+ const target=button.dataset.profileShortcut;
+ if(target==='wallet'){if(!currentUser){openAuth('login');return}openDrawer();showDrawerPanel('recharge');return}
+ if(target==='settings'){if(!currentUser){openAuth('login');return}openDrawer();showDrawerPanel('profile');return}
+ if(target==='party'||target==='message'){showTab(target);return}
+ setProfileSection(target);
+}));
 $('#profileOpenWallet')?.addEventListener('click',()=>{if(!currentUser){openAuth('login');return}openDrawer();showDrawerPanel('recharge')});
 $('#profileOpenDrafts')?.addEventListener('click',()=>{showTab('sing');setTimeout(()=>$('#savedRecordings')?.scrollIntoView({behavior:'smooth',block:'center'}),120)});
 
