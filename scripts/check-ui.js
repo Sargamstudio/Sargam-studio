@@ -64,7 +64,7 @@ const peerSyncStart = app.indexOf('async function syncPartyPeers');
 const peerSyncEnd = app.indexOf('async function handlePartySignal', peerSyncStart);
 const peerSync = app.slice(peerSyncStart, peerSyncEnd);
 const modeRenderStart = app.indexOf('function renderPartyRoomMode');
-const modeRenderEnd = app.indexOf("document.querySelectorAll('[data-party-mode]')", modeRenderStart);
+const modeRenderEnd = app.indexOf("\n}\ndocument.querySelectorAll('[data-party-mode]')", modeRenderStart);
 const modeRender = app.slice(modeRenderStart, modeRenderEnd);
 if (!peerSync.includes("const micLimit=partyRoomMode==='solo'?1:9") ||
     !peerSync.includes('requested.slice(0,micLimit)') ||
