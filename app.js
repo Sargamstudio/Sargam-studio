@@ -1009,7 +1009,8 @@ async function handlePartySongStart(payload){
  if(!song?.audio_path)return;
  await startPartySong(song,false,Number(payload.started_at)||Date.now());
 }
-\n/* Profile section navigation and profile metadata */
+
+/* Profile section navigation and profile metadata */
 function setProfileSection(name){
  const allowed=['overview','moments','songs','followers','following','gifts','rank','covers','duets','albums','drafts'];
  const key=allowed.includes(name)?name:'songs';
