@@ -18,12 +18,12 @@ const languageDict={
 };
 function applyAppLanguage(){
  const saved=readSavedLanguages();
- const lang=saved[0]||'English',d=languageDict[lang]||{};
+ const lang=saved[0]||'Hindi',d=languageDict[lang]||{};
  const set=(sel,val)=>{const el=$(sel);if(el&&val)el.textContent=val};
  set('.home-welcome',d.welcome||'Unlock more interesting features in Sargam Studio!');
  const search=$('#songSearch');if(search)search.placeholder=d.search||'Hot Search: Search songs, singers...';
  const cats=$$('.music-category');['hot','tuner','official','original'].forEach((k,i)=>{if(cats[i])cats[i].textContent=['🔥 ','','', ''][i]+(d[k]||['Hot','AI Tuner','Official','Original Songs'][i])});
- const nav=$('.tab');const navKeys=['moment','party','sing','message','profile'];nav.forEach((el,i)=>{const t=el.querySelector('small');if(t&&d[navKeys[i]])t.textContent=d[navKeys[i]]});
+ const nav=$$('.tab');const navKeys=['moment','party','sing','message','profile'];nav.forEach((el,i)=>{const t=el.querySelector('small');if(t&&d[navKeys[i]])t.textContent=d[navKeys[i]]});
  const title=$('#authTitle');if(title&&d.login)title.textContent=d.login;
  const labels=[['#googleLogin',d.google],['#facebookLogin',d.facebook],['#emailLogin',d.email],['#phoneLogin',d.phone],['#languageStart',d.started]];
  labels.forEach(([s,v])=>{const el=$(s);if(el&&v){const icon=el.querySelector('span');el.textContent=v;if(icon)el.prepend(icon)}});
