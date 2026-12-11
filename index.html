@@ -72,8 +72,15 @@
 <div class="saved-recordings"><div class="eyebrow">MY RECORDINGS</div><div id="savedRecordings" class="saved-list"><p class="tiny-note">Your saved practice recordings will appear here.</p></div></div><audio id="playback" controls hidden></audio><div class="effects-panel"><div class="eyebrow">VOICE EFFECTS</div><p class="tiny-note">Choose an effect to hear your recording in a new style.</p><div class="effect-options"><button class="effect-chip active" data-effect="normal">Normal</button><button class="effect-chip" data-effect="echo">Echo</button><button class="effect-chip" data-effect="deep">Deep</button><button class="effect-chip" data-effect="bright">Bright</button></div><div class="effect-status" id="effectStatus">Normal voice selected</div></div><p class="tiny-note">Microphone permission is requested only when you start recording. Your recording stays in this browser until you save it.</p></div></section>
 <section class="page" id="page-message">
  <div class="eyebrow">STAY CONNECTED</div><h2>Messages</h2>
- <div class="search"><span>⌕</span><input id="messageSearch" placeholder="Search friends" aria-label="Search friends"></div>
- <div class="empty-card"><div class="empty-icon">✉</div><b>Your conversations will appear here</b><p>Chat with friends and receive singing invitations after messaging is connected.</p></div>
+ <div class="search message-search"><span>⌕</span><input id="messageSearch" placeholder="Search singers by name or username" aria-label="Search singers"><button id="clearMessageSearch" type="button" aria-label="Clear search">×</button></div>
+ <div id="messageSearchResults" class="message-search-results" hidden></div>
+ <div id="messageNotice" class="tiny-note">Sign in to chat privately with other Sargam singers.</div>
+ <div id="messageConversations" class="message-conversations"><div class="empty-card"><div class="empty-icon">✉</div><b>Your conversations will appear here</b><p>Find a singer above to start a private conversation.</p></div></div>
+ <section id="messageThreadPanel" class="message-thread-panel" hidden>
+  <div class="message-thread-head"><button id="messageBackBtn" class="secondary" type="button">← Back</button><div><b id="messageThreadName">Singer</b><small id="messageThreadHandle"></small></div></div>
+  <div id="messageThread" class="message-thread" aria-live="polite"></div>
+  <form id="messageSendForm" class="message-send-form"><textarea id="messageComposer" maxlength="2000" rows="2" placeholder="Write a message…" required></textarea><button class="primary" type="submit">Send</button></form>
+ </section>
 </section>
 <section class="page" id="page-me">
  <div class="profile-topline"><div><div class="eyebrow">SINGER PROFILE</div><h2>My Profile</h2></div><button class="profile-settings" id="profileSettingsBtn" type="button" aria-label="Account settings">⚙</button></div>
