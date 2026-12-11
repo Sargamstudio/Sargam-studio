@@ -67,6 +67,33 @@ renderSongs('#homeSongs');renderSongs('#discoverSongs');
 $('#momentSearchBtn')?.addEventListener('click',()=>{$('#songSearch')?.focus();$('#songSearch')?.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#momentStartSing')?.addEventListener('click',()=>showTab('sing'));
 $('[data-go]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.go)));
+async function submitContentReport(userId,postId=null){
+ if(!currentUser||!supabaseClient){openAuth('login');return}
+ const reason=(prompt('Report reason: spam, harassment, hate, impersonation, copyright, or other','spam')||'').trim().toLowerCase();
+ if(!['spam','harassment','hate','impersonation','copyright','other'].includes(reason)){toast('Choose a valid report reason.');return}
+ const details=(prompt('Optional details (maximum 500 characters):')||'').trim().slice(0,500);
+ const {error}=await supabaseClient.from('content_reports').insert({reporter_id:currentUser.id,reported_user_id:userId,moment_post_id:postId,reason,details:details||null});
+ if(error){toast('Report could not be sent: '+error.message);return}
+ toast('Report submitted privately. Thank you.');
+}
+async function toggleUserBlock(userId,displayName='this singer'){
+ if(!currentUser||!supabaseClient){openAuth('login');return}
+ if(userId===currentUser.id)return;
+ const {data,error}=await supabaseClient.from('user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).eq('blocked_id',userId).maybeSingle();
+ if(error){toast('Could not check block status: '+error.message);return}
+ if(data){
+  if(!confirm('Unblock '+displayName+'?'))return;
+  const result=await supabaseClient.from('user_blocks').delete().eq('blocker_id',currentUser.id).eq('blocked_id',userId);
+  if(result.error){toast(result.error.message);return}
+  toast('Singer unblocked.');
+ }else{
+  if(!confirm('Block '+displayName+'? Their Moments will be hidden from your feed.'))return;
+  const result=await supabaseClient.from('user_blocks').insert({blocker_id:currentUser.id,blocked_id:userId});
+  if(result.error){toast(result.error.message);return}
+  toast('Singer blocked.');
+ }
+ refreshMomentPosts();refreshSingerDiscovery($('#singerSearch')?.value||'');
+}
 let activeMomentFeed='For You';
 async function refreshMomentPosts(){
  const host=$('#momentPosts');if(!host)return;
@@ -89,7 +116,7 @@ async function refreshMomentPosts(){
  try{
   const {data:posts,error}=await supabaseClient.from('moment_posts').select('id,user_id,author_name,caption,created_at').order('created_at',{ascending:false}).limit(40);
   if(error)throw error;
-  const visiblePosts=followedIds?posts.filter(p=>followedIds.includes(p.user_id)):posts;
+  const {data:blocks,error:blockError}=await supabaseClient.from('user_blocks').select('blocked_id').eq('blocker_id',currentUser.id);if(blockError)throw blockError;const blockedIds=new Set((blocks||[]).map(x=>x.blocked_id));const visiblePosts=(followedIds?posts.filter(p=>followedIds.includes(p.user_id)):posts).filter(p=>!blockedIds.has(p.user_id));
   if(!visiblePosts?.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♫</div><b>No moments yet</b><p>Be the first singer to share a moment with the community.</p></div>';return}
   const ids=visiblePosts.map(p=>p.id);
   const [{data:likes,error:likesError},{data:comments,error:commentsError}]=await Promise.all([
@@ -109,7 +136,7 @@ async function refreshMomentPosts(){
    const author=document.createElement('b');author.textContent=post.author_name||'Singer';
    const date=document.createElement('small');date.textContent=new Date(post.created_at).toLocaleString();
    identity.append(author,date);head.append(avatar,identity);
-   if(post.user_id===currentUser.id){const del=document.createElement('button');del.className='moment-delete';del.type='button';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this moment?'))return;const {error}=await supabaseClient.from('moment_posts').delete().eq('id',post.id).eq('user_id',currentUser.id);if(error)toast(error.message);else refreshMomentPosts()};head.append(del)}
+   if(post.user_id===currentUser.id){const del=document.createElement('button');del.className='moment-delete';del.type='button';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this moment?'))return;const {error}=await supabaseClient.from('moment_posts').delete().eq('id',post.id).eq('user_id',currentUser.id);if(error)toast(error.message);else refreshMomentPosts()};head.append(del)}else{const safety=document.createElement('div');safety.className='moment-safety-actions';const report=document.createElement('button');report.type='button';report.className='safety-action';report.textContent='Report';report.onclick=()=>submitContentReport(post.user_id,post.id);const block=document.createElement('button');block.type='button';block.className='safety-action';block.textContent='Block singer';block.onclick=()=>toggleUserBlock(post.user_id,post.author_name||'this singer');safety.append(report,block);head.append(safety)}
    const caption=document.createElement('p');caption.className='moment-post-caption';caption.textContent=post.caption;
    const actions=document.createElement('div');actions.className='moment-post-actions';
    const like=document.createElement('button');like.type='button';like.className='moment-like'+(post.likes.some(x=>x.user_id===currentUser.id)?' liked':'');like.textContent=(post.likes.some(x=>x.user_id===currentUser.id)?'♥':'♡')+' '+post.likes.length+' Likes';
@@ -409,7 +436,7 @@ async function refreshSingerDiscovery(query=''){
   const term=query.trim();if(term)request=request.ilike('display_name','%'+term.replace(/[,%()]/g,'')+'%');
   const {data:profiles,error}=await request;if(error)throw error;
   if(!profiles?.length){host.innerHTML='<div class="empty-card"><b>No singers found</b><p>Try another name. Invite friends to join Sargam Studio.</p></div>';return}
-  const ids=profiles.map(p=>p.user_id);
+  const ids=profiles.map(p=>p.user_id);const {data:blockedRows,error:blockedError}=await supabaseClient.from('user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).in('blocked_id',ids);if(blockedError)throw blockedError;const blockedSet=new Set((blockedRows||[]).map(x=>x.blocked_id));
   const [{data:following,error:followError},{data:counts,error:countError}]=await Promise.all([
    supabaseClient.from('singer_follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',ids),
    supabaseClient.from('singer_follows').select('following_id').in('following_id',ids)
@@ -427,7 +454,7 @@ async function refreshSingerDiscovery(query=''){
    const isFollowing=(following||[]).some(x=>x.following_id===profile.user_id);
    const btn=document.createElement('button');btn.type='button';btn.className='singer-follow-btn'+(isFollowing?' following':'');btn.textContent=isFollowing?'Following':'＋ Follow';
    btn.onclick=async()=>{btn.disabled=true;const result=isFollowing?await supabaseClient.from('singer_follows').delete().eq('follower_id',currentUser.id).eq('following_id',profile.user_id):await supabaseClient.from('singer_follows').insert({follower_id:currentUser.id,following_id:profile.user_id});if(result.error){toast(result.error.message);btn.disabled=false;return}refreshSingerDiscovery($('#singerSearch')?.value||'');refreshSingerStats()};
-   card.append(avatar,details,btn);host.append(card);
+   const safety=document.createElement('div');safety.className='singer-safety-actions';const block=document.createElement('button');block.type='button';block.className='safety-action';block.textContent=blockedSet.has(profile.user_id)?'Unblock':'Block';block.onclick=()=>toggleUserBlock(profile.user_id,profile.display_name||'this singer');const report=document.createElement('button');report.type='button';report.className='safety-action';report.textContent='Report';report.onclick=()=>submitContentReport(profile.user_id);safety.append(block,report);card.append(avatar,details,btn,safety);host.append(card);
   });
  }catch(error){console.error('Singer discovery error',error);host.innerHTML='<div class="empty-card"><b>Could not load singers</b><p>'+String(error.message||'Please try again.')+'</p></div>'}
 }
