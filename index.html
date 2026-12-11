@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100d1c"><meta name="description" content="Sargam Studio — sing, record and share your voice."><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>Sargam Studio</title>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar"><div class="brand"><div class="brand-mark">♫</div><div><b>SARGAM</b><small>STUDIO</small></div></div><button class="avatar" id="profileBtn" aria-label="Profile">👤</button></header>
+<main>
+<section class="hero"><div class="eyebrow">YOUR VOICE. YOUR STAGE.</div><h1>Feel the music.<br><span>Be the star.</span></h1><p>Sing your favourite melodies and share your moment.</p><button class="primary" data-tab="sing">🎤 Start singing <span>→</span></button><div class="hero-orb orb1"></div><div class="hero-orb orb2"></div></section>
+<nav class="tabs" aria-label="Main navigation"><button class="tab active" data-tab="home">⌂<small>Home</small></button><button class="tab" data-tab="discover">◉<small>Discover</small></button><button class="tab" data-tab="sing">🎙<small>Sing</small></button><button class="tab" data-tab="activity">♡<small>Activity</small></button><button class="tab" data-tab="profile">☺<small>Profile</small></button></nav>
+<section class="page active" id="page-home"><div class="section-head"><div><div class="eyebrow">EXPLORE</div><h2>Find your next song</h2></div><button class="text-btn" data-tab="discover">See all</button></div><div class="search"><span>⌕</span><input id="songSearch" placeholder="Search songs or artists" aria-label="Search songs"></div><div class="chips"><button class="chip selected">For you</button><button class="chip">Hindi</button><button class="chip">English</button><button class="chip">Classical</button></div><div class="song-list" id="homeSongs"></div><div class="section-head spaced"><div><div class="eyebrow">COMMUNITY</div><h2>Voices to discover</h2></div></div><div class="empty-card"><div class="empty-icon">✧</div><b>Your singing community starts here</b><p>Community posts and creators will appear here when the secure account system is connected.</p></div></section>
+<section class="page" id="page-discover"><div class="eyebrow">MUSIC LIBRARY</div><h2>Discover songs</h2><p class="muted">Starter demo tracks only. Licensed karaoke tracks can be added after music rights are arranged.</p><div class="search"><span>⌕</span><input id="discoverSearch" placeholder="Search demo songs" aria-label="Search demo songs"></div><div class="song-list" id="discoverSongs"></div></section>
+<section class="page" id="page-sing"><div class="eyebrow">SINGING ROOM</div><h2>Make it yours.</h2><div class="record-card"><div class="record-art">♫</div><div class="record-meta"><small>NOW SELECTED</small><b id="selectedTitle">Original vocal practice</b><span id="selectedArtist">Sargam Studio demo</span></div><button class="change-btn" data-tab="discover">Change</button></div><div class="lyrics-box"><div class="eyebrow">PRACTICE LYRICS</div><p>Find your rhythm, let it flow<br>Every little note can glow<br>Your voice can tell a story<br>Sing your way to glory</p><small>Original practice lyrics · Not a commercial song</small></div><div class="record-controls"><div class="level" id="level"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="timer" id="timer">00:00</div><button class="record-btn" id="recordBtn" aria-label="Start recording"><span></span></button><div class="record-status" id="recordStatus">Tap the mic to start recording</div><div class="record-actions"><button class="secondary" id="playBtn" disabled>▶ Play recording</button><button class="secondary" id="downloadBtn" disabled>↓ Save audio</button></div><audio id="playback" controls hidden></audio><p class="tiny-note">Microphone permission is requested only when you start recording. Your recording stays in this browser until you save it.</p></div></section>
+<section class="page" id="page-activity"><div class="eyebrow">YOUR SPACE</div><h2>Activity</h2><div class="empty-card"><div class="empty-icon">♡</div><b>Your music updates will live here</b><p>Likes, comments, followers and duet invitations will appear after accounts and community features are enabled.</p></div></section>
+<section class="page" id="page-profile"><div class="eyebrow">SINGER PROFILE</div><h2>Your stage</h2><div class="profile-card"><div class="profile-avatar">♫</div><b id="profileName">Guest singer</b><span class="profile-email" id="profileEmail">You are browsing as a guest</span><button class="primary full" id="signupBtn">Create account / Sign in</button><div class="user-actions" id="userActions" hidden><button id="refreshProfileBtn">Refresh profile</button><button id="logoutBtn">Sign out</button></div></div><div class="security-note"><b>🔒 Privacy first</b><p>Account creation will be enabled only after secure authentication and database access rules are configured. This preview does not collect passwords or personal details.</p></div></section>
+</main><footer>© 2026 Sargam Studio <span>Made for music lovers</span></footer>
+</div>
+<div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="auth-sheet">
+  <div class="auth-head"><div><div class="eyebrow">JOIN THE COMMUNITY</div><h3 id="authTitle">Welcome to Sargam</h3></div><button class="icon-close" id="authClose" aria-label="Close">×</button></div>
+  <div class="auth-tabs"><button class="active" id="loginTab" type="button">Sign in</button><button id="registerTab" type="button">Create account</button></div>
+  <div class="auth-methods" role="group" aria-label="Sign-in method"><button class="active" id="emailMethod" type="button">Email + Password</button><button id="phoneMethod" type="button">Mobile OTP</button></div>
+  <form class="auth-form" id="authForm">
+   <label id="nameField" hidden>Display name<input id="authName" maxlength="60" autocomplete="name" placeholder="Your singer name"></label>
+   <label id="emailField">Email address<input id="authEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+   <label id="passwordField">Password<input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
+   <label id="phoneField" hidden>Mobile number<input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210"></label>
+   <label id="otpField" hidden>6-digit OTP<input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter OTP"></label>
+   <button class="auth-submit" id="authSubmit" type="submit">Sign in securely</button>
+   <button class="auth-link" id="forgotPassword" type="button">Forgot password?</button>
+   <button class="auth-link" id="resendOtp" type="button" hidden>Send OTP again</button>
+   <div class="auth-message" id="authMessage" role="status"></div>
+  </form>
+  <p class="auth-hint">Email passwords are securely handled by Supabase Auth. Phone login uses a one-time SMS code. Never share your OTP or password.</p>
+ </div>
+</div><div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
