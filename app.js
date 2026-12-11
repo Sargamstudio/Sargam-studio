@@ -196,7 +196,9 @@ function updatePartyPeople(){
  const state=partyChannel.presenceState();const people=Object.values(state).flat().filter(x=>x&&x.user_id);
  box.innerHTML='';
  people.forEach(person=>{const item=document.createElement('span');item.className='party-live-person';item.textContent=(person.display_name||'Singer')+(person.user_id===currentUser?.id?' (You)':'');box.append(item)});
- const status=$('#partyLiveStatus');if(status)status.textContent=people.length+' member(s) in room · '+Math.min(8,people.length)+' active mic slots · '+partyPeers.size+' audio connections';
+ const online=$('#partyOnlineCount');if(online)online.textContent=people.length+' Online';
+ const grid=$('#partySeatGrid');if(grid){grid.innerHTML='';for(let i=0;i<8;i++){const person=people[i];const seat=document.createElement('div');seat.className='party-seat'+(person?'':' empty');const avatar=document.createElement('span');avatar.className='party-seat-avatar'+(person?.user_id===currentUser?.id?' you':'')+(person?.user_id===activeParty?.hostId?' host':'');avatar.textContent=person?'🎤':'＋';const label=document.createElement('small');label.textContent=person?(person.display_name||'Singer'):'Open mic';seat.append(avatar,label);grid.append(seat)}}
+ const status=$('#partyLiveStatus');if(status)status.textContent=people.length+' online · '+Math.min(8,people.length)+' live mic seats';
 }
 async function createPartyPeer(userId,initiator){
  if(partyPeers.has(userId)||!partyLocalStream||!partyChannel)return partyPeers.get(userId);
@@ -250,7 +252,7 @@ async function openPartyLive(roomId,roomCode,roomName){
  if(activeParty?.roomId===roomId)return;
  if(activeParty)await leavePartyLive();
  try{
-  $('#partyLivePanel').hidden=false;$('#partyLiveTitle').textContent=roomName||'Sargam Party';$('#partyLiveStatus').textContent='Requesting microphone permission…';
+  $('#partyLivePanel').hidden=false;$('#partyLiveTitle').textContent=roomName||'Sargam Party';$('#partyLiveRoomCode').textContent=roomCode||'000000';$('#partyLiveStatus').textContent='Requesting microphone permission…';
   partyLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
   partyMuted=false;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=true);$('#partyMicToggle').textContent='🎙 Mute mic';
   activeParty={roomId,roomCode,roomName};
@@ -276,7 +278,7 @@ async function leavePartyLive(){
  if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}
  activeParty=null;partyMuted=false;const panel=$('#partyLivePanel');if(panel)panel.hidden=true;
 }
-$('#partyMicToggle')?.addEventListener('click',()=>{if(!partyLocalStream)return;partyMuted=!partyMuted;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=!partyMuted);$('#partyMicToggle').textContent=partyMuted?'🔇 Unmute mic':'🎙 Mute mic'});
+$('#partyMicToggle')?.addEventListener('click',()=>{if(!partyLocalStream)return;partyMuted=!partyMuted;partyLocalStream.getAudioTracks().forEach(t=>t.enabled=!partyMuted);const b=$('#partyMicToggle');if(b){b.textContent=partyMuted?'🔇':'🎙';b.classList.toggle('muted',partyMuted);b.setAttribute('aria-label',partyMuted?'Unmute microphone':'Mute microphone')}});
 $('#partyLiveExit')?.addEventListener('click',leavePartyLive);
 
 async function refreshPartyRooms(){
@@ -771,12 +773,18 @@ $('#partyDuetBtn')?.addEventListener('click',async()=>{
  await partyChannel.send({type:'broadcast',event:'party_duet',payload:{name,message:name+' is inviting you to sing a duet!'}});
  partyRoomNotice(name+' invited the room to a duet.','duet');toast('Duet invite sent to the room.');
 });
-$('#partyChatBtn')?.addEventListener('click',async()=>{
+async function sendPartyChatMessage(message){
  if(!activeParty||!partyChannel){toast('Join the live mic first.');return}
- const message=(prompt('Write a party room message:')||'').trim().slice(0,240);if(!message)return;
- const name=currentUser?.user_metadata?.display_name||'Singer';
- await partyChannel.send({type:'broadcast',event:'party_message',payload:{name,message}});
- partyRoomNotice(message); 
+ message=(message||'').trim().slice(0,240);if(!message)return;
+ const name=currentUser?.user_metadata?.display_name||currentUser?.email?.split('@')[0]||'Singer';
+ const {error}=await partyChannel.send({type:'broadcast',event:'party_message',payload:{name,message}});
+ if(error){showAppError('Message could not be sent',error);return}
+ partyRoomNotice(name+': '+message);
+}
+$('#partyChatForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=$('#partyChatInput');const message=input?.value||'';await sendPartyChatMessage(message);if(input)input.value=''});
+$('#partyChatBtn')?.addEventListener('click',async()=>{
+ const message=(prompt('Write a party room message:')||'').trim();
+ if(message)await sendPartyChatMessage(message);
 });
 $('#partyGiftBtn')?.addEventListener('click',async()=>{
  if(!activeParty||!partyChannel){toast('Join the live mic first.');return}
