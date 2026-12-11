@@ -259,6 +259,9 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null){
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
   partyChannel.on('broadcast',{event:'party_message'},({payload})=>{if(payload?.message)partyRoomNotice(payload.message,'message',payload.name||'Singer')});
+  partyChannel.on('broadcast',{event:'party_mode'},({payload})=>{if(payload?.mode)renderPartyRoomMode(payload.mode,false)});
+  partyChannel.on('broadcast',{event:'party_song_request'},({payload})=>{if(payload?.title)addPartyQueueItem(payload,false)});
+  partyChannel.on('broadcast',{event:'party_song_remove'},({payload})=>{if(payload?.id)removePartyQueueItem(payload.id,false)});
   partyChannel.on('broadcast',{event:'party_duet'},({payload})=>partyRoomNotice(payload?.message||'Duet invite received.','duet'));
   partyChannel.on('broadcast',{event:'party_gift'},({payload})=>partyRoomNotice((payload?.name||'Singer')+' sent '+(payload?.gift||'🎁')+' (free room gift).','gift'));
   partyChannel.on('broadcast',{event:'room_background'},({payload})=>{if(payload?.url)$('#partyLivePanel').style.backgroundImage='linear-gradient(#171323d9,#171323e8),url("'+payload.url+'")'});
@@ -870,7 +873,61 @@ $('#partyGiftBtn')?.addEventListener('click',async()=>{
 });
 
 
-/* Profile section navigation and profile metadata */
+
+/* Party Room singing mode and shared song queue */
+let partySongQueue=[];
+let partyRoomMode='multi';
+function renderPartyRoomMode(mode,broadcast=true){
+ partyRoomMode=mode==='solo'?'solo':'multi';
+ document.querySelectorAll('[data-party-mode]').forEach(button=>button.classList.toggle('active',button.dataset.partyMode===partyRoomMode));
+ const hint=$('#partyModeHint');if(hint)hint.textContent=partyRoomMode==='solo'?'Solo performance mode · one singer at a time':'Sing together with up to 8 live mics';
+ const grid=$('#partySeatGrid');if(grid)grid.classList.toggle('solo-mode',partyRoomMode==='solo');
+ if(broadcast&&partyChannel)partyChannel.send({type:'broadcast',event:'party_mode',payload:{mode:partyRoomMode,by:currentUser?.id}});
+}
+document.querySelectorAll('[data-party-mode]').forEach(button=>button.addEventListener('click',()=>{
+ if(!activeParty){toast('Join a Party Room first.');return}
+ const isHost=activeParty.hostId===currentUser?.id;
+ if(!isHost){toast('Only the Host can change Room Mode.');return}
+ renderPartyRoomMode(button.dataset.partyMode,true);
+}));
+function renderPartySongQueue(){
+ const host=$('#partySongQueue');if(!host)return;
+ host.innerHTML='';
+ const count=$('#partyQueueCount');if(count)count.textContent=partySongQueue.length+' song'+(partySongQueue.length===1?'':'s');
+ if(!partySongQueue.length){host.innerHTML='<div class="party-queue-empty">No songs in queue yet. Add a song to start singing!</div>';return}
+ partySongQueue.forEach((song,index)=>{
+  const row=document.createElement('div');row.className='party-queue-row';
+  const number=document.createElement('span');number.className='party-queue-number';number.textContent=String(index+1);
+  const details=document.createElement('div');details.className='party-queue-details';
+  const title=document.createElement('b');title.textContent=song.title;
+  const by=document.createElement('small');by.textContent='Requested by '+(song.name||'Singer');
+  details.append(title,by);row.append(number,details);
+  if(song.user_id===currentUser?.id||activeParty?.hostId===currentUser?.id){
+   const remove=document.createElement('button');remove.type='button';remove.className='party-queue-remove';remove.textContent='×';remove.setAttribute('aria-label','Remove song from queue');
+   remove.addEventListener('click',()=>{if(partyChannel)partyChannel.send({type:'broadcast',event:'party_song_remove',payload:{id:song.id}});removePartyQueueItem(song.id,true)});row.append(remove);
+  }
+  host.append(row);
+ });
+}
+function addPartyQueueItem(payload,broadcast=true){
+ if(!payload?.title)return;
+ const item={id:payload.id||('q'+Date.now()+Math.random().toString(16).slice(2)),title:String(payload.title).slice(0,100),name:payload.name||'Singer',user_id:payload.user_id||currentUser?.id};
+ if(partySongQueue.some(song=>song.id===item.id))return;
+ partySongQueue.push(item);renderPartySongQueue();
+ if(broadcast&&partyChannel)partyChannel.send({type:'broadcast',event:'party_song_request',payload:item});
+ partyRoomNotice(item.name+' added “'+item.title+'” to the singing queue.','duet');
+}
+function removePartyQueueItem(id,broadcast=true){partySongQueue=partySongQueue.filter(song=>song.id!==id);renderPartySongQueue()}
+$('#partySongRequestBtn')?.addEventListener('click',()=>{
+ if(!activeParty||!partyChannel){toast('Join a Party Room first.');return}
+ const input=$('#partySongSearch');const title=(input?.value||'').trim().slice(0,100);if(!title){toast('Type a song name first.');return}
+ addPartyQueueItem({title,name:currentUser?.user_metadata?.display_name||'Singer',user_id:currentUser?.id},true);input.value='';
+});
+document.querySelectorAll('[data-party-preset]').forEach(button=>button.addEventListener('click',()=>{
+ if(!activeParty){toast('Join a Party Room first.');return}
+ addPartyQueueItem({title:button.dataset.partyPreset,name:currentUser?.user_metadata?.display_name||'Singer',user_id:currentUser?.id},true);
+}));
+\n/* Profile section navigation and profile metadata */
 function setProfileSection(name){
  const allowed=['overview','moments','songs','followers','following','gifts','rank','covers','duets','albums','drafts'];
  const key=allowed.includes(name)?name:'songs';
