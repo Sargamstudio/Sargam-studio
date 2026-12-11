@@ -1013,6 +1013,49 @@ document.querySelectorAll('[data-party-mode]').forEach(button=>button.addEventLi
  if(activeParty.hostId!==currentUser?.id&&activeParty.memberRole!=='co_owner'){toast('Only the Host or Co-owner can change Room Mode.');return}
  renderPartyRoomMode(button.dataset.partyMode,true);
 }));
+$('#partyRoomInfoBtn')?.addEventListener('click',async()=>{
+ if(!activeParty||!supabaseClient)return;
+ try{
+  const {data:room,error}=await supabaseClient.from('party_rooms')
+   .select('room_name,room_code,room_level,room_points,max_members,room_mode,room_announcement,join_policy,sing_policy,room_language,room_photo_url')
+   .eq('id',activeParty.roomId).single();
+  if(error)throw error;
+  const details='Room: '+room.room_name+'\\nID: '+room.room_code+'\\nLevel: '+room.room_level+'\\nMembers limit: '+room.max_members+'\\nMode: '+String(room.room_mode||'multi').toUpperCase()+'\\nJoin: '+room.join_policy+'\\nSing: '+room.sing_policy+'\\nLanguage: '+room.room_language+'\\n\\nAnnouncement:\\n'+(room.room_announcement||'Not set');
+  alert(details);
+  if(activeParty.hostId!==currentUser?.id)return;
+  if(!confirm('Room announcement ya cover photo URL update karna hai?'))return;
+  const announcement=(prompt('New announcement (minimum 30 characters):',room.room_announcement||'')||'').trim();
+  if(announcement.length<30){toast('Announcement kam se kam 30 characters ka hona chahiye.','error');return}
+  const photo=(prompt('Cover photo URL (blank = keep current):',room.room_photo_url||'')||'').trim();
+  const update={room_announcement:announcement};
+  if(photo){if(!/^https?:\\/\\//i.test(photo)){toast('Photo URL http/https hona chahiye.','error');return}update.room_photo_url=photo}
+  const {error:updateError}=await supabaseClient.from('party_rooms').update(update).eq('id',activeParty.roomId);
+  if(updateError)throw updateError;
+  toast('Room info updated.');
+ }catch(e){showAppError('Room info could not be loaded',e)}
+});
+$('#partyManageBtn')?.addEventListener('click',async()=>{
+ if(!activeParty||!supabaseClient)return;
+ if(activeParty.hostId!==currentUser?.id){toast('Co-owner manage kar sakta hai mode; co-owner appointment sirf Host karega.');return}
+ try{
+  const {data:members,error}=await supabaseClient.from('party_room_members').select('user_id,member_role').eq('room_id',activeParty.roomId).neq('member_role','host');
+  if(error)throw error;
+  if(!members?.length){toast('Abhi room mein koi aur member nahi hai.');return}
+  const ids=members.map(m=>m.user_id);
+  const {data:profiles,error:profileError}=await supabaseClient.from('profiles').select('id,display_name,username').in('id',ids);
+  if(profileError)throw profileError;
+  const lines=members.map((m,i)=>{const p=(profiles||[]).find(x=>x.id===m.user_id);return (i+1)+'. '+(p?.display_name||p?.username||m.user_id.slice(0,8))+' — '+m.member_role}).join('\\n');
+  const choice=prompt('ROOM MEMBERS / CO-OWNER MANAGEMENT\\n'+lines+'\\n\\nMember number choose karein:');
+  if(choice===null)return;
+  const index=Number(choice)-1;
+  if(!Number.isInteger(index)||index<0||index>=members.length){toast('Member number sahi nahi hai.','error');return}
+  const member=members[index],makeCoOwner=member.member_role!=='co_owner';
+  const {error:roleError}=await supabaseClient.rpc('set_party_room_co_owner',{p_room_id:activeParty.roomId,p_user_id:member.user_id,p_make_co_owner:makeCoOwner});
+  if(roleError)throw roleError;
+  toast(makeCoOwner?'Co-owner appointed.':'Co-owner removed.');
+  await refreshPartyRooms();
+ }catch(e){showAppError('Room management failed',e)}
+});
 function renderPartySongQueue(){
  const host=$('#partySongQueue');if(!host)return;
  host.innerHTML='';
