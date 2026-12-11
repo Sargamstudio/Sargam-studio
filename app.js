@@ -783,6 +783,19 @@ $('#partyGiftBtn')?.addEventListener('click',async()=>{
  partyRoomNotice(name+' sent '+gift+' (free room gift).','gift');toast('Free gift sent!');
 });
 
+
+/* Profile section navigation and profile metadata */
+function setProfileSection(name){
+ const allowed=['overview','moments','songs','followers','following','gifts','rank','covers','duets','albums','drafts'];
+ const key=allowed.includes(name)?name:'overview';
+ document.querySelectorAll('[data-profile-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.profilePanel===key));
+ document.querySelectorAll('#profileSectionTabs [data-profile-tab]').forEach(button=>button.classList.toggle('active',button.dataset.profileTab===key));
+ if(key==='songs'&&typeof refreshProfileSongStats==='function')refreshProfileSongStats();
+ if(key==='followers'||key==='following')refreshSingerStats();
+}
+document.querySelectorAll('[data-profile-tab]').forEach(button=>button.addEventListener('click',()=>setProfileSection(button.dataset.profileTab)));
+document.querySelectorAll('[data-open-main-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.openMainTab;document.querySelector('[data-tab="'+tab+'"]')?.click()}));
+
 setAuthMethod('email');initAuth();
 // Sargam Studio is online-first: do not register an offline service worker.
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(registrations=>registrations.forEach(registration=>registration.unregister())).catch(()=>{}));
