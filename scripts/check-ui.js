@@ -1,7 +1,6 @@
 const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
-
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
 const idSet = new Set(ids);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -23,8 +22,7 @@ const requiredIds = [
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 const drawerActions = [...html.matchAll(/\bdata-drawer-action=["']([^"']+)["']/g)].map((m) => m[1]);
 const missingDrawerPanels = [...new Set(drawerActions)].filter((name) => !idSet.has('drawer' + name[0].toUpperCase() + name.slice(1)));
-const collectionSelectorMisuse = app.match(/(?<!\\$)\\$\\([^)]*\\)\\.(?:forEach|map|filter|find|some|every)\\(/g) || [];
-
+const collectionSelectorMisuse = app.match(/(?<!\$)\$\([^)]*\)\.(?:forEach|map|filter|find|some|every)\(/g) || [];
 if (duplicates.length || missingRoutes.length || missingIds.length || missingDrawerPanels.length || collectionSelectorMisuse.length) {
   console.error(JSON.stringify({ duplicates, missingRoutes, missingIds, missingDrawerPanels, collectionSelectorMisuse }, null, 2));
   process.exit(1);
@@ -33,4 +31,4 @@ if (!app.includes("document.getElementById('page-'+name)")) {
   console.error('Navigation must validate the destination page before switching.');
   process.exit(1);
 }
-console.log('Sargam UI checks passed: unique IDs, navigation routes, drawer panels and core controls.');
+console.log('Sargam UI checks passed: unique IDs, navigation routes, drawer panels, core controls and selector usage.');
