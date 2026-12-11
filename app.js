@@ -60,7 +60,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts()}
+function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations()}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -445,7 +445,98 @@ async function refreshProfileSongStats(){
   data.forEach(item=>{const row=document.createElement('div');row.className='profile-song-row';const title=document.createElement('b');title.textContent=item.title||'My singing';const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleDateString();row.append(title,date);preview.append(row)});
  }catch(e){countEl.textContent='0';preview.innerHTML='<p class="tiny-note">Could not load songs right now.</p>'}
 }
-async function initAuth(){if(!authConfigured()){updateProfile(null);return}try{supabaseClient=window.supabase.createClient(window.SARGAM_CONFIG.supabaseUrl,window.SARGAM_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;updateProfile(data.session?.user||null);supabaseClient.auth.onAuthStateChange((event,session)=>{updateProfile(session?.user||null);if(event==='PASSWORD_RECOVERY'){openAuth('recovery');$('#authMessage').textContent='Enter a new password for your account.';return}if(session?.user&&event!=='PASSWORD_RECOVERY'){closeAuth();if(event==='SIGNED_IN'){showTab('profile');refreshPartyRooms()}}})}catch(e){console.error('Auth initialization failed',e);toast('Account service could not connect. Please try again later.')}}
+
+/* Private one-to-one messaging */
+let activeMessageUser=null,messageRealtimeChannel=null,messageSearchTimer=null;
+function messageProfileLabel(profile){return profile?.display_name||profile?.username||'Sargam singer'}
+function renderMessagePerson(profile,preview=''){
+ const button=document.createElement('button');button.type='button';button.className='message-person';
+ const avatar=document.createElement('span');avatar.className='message-person-avatar';avatar.textContent=messageProfileLabel(profile).trim().charAt(0).toUpperCase()||'♫';
+ const info=document.createElement('span');info.className='message-person-info';
+ const name=document.createElement('b');name.textContent=messageProfileLabel(profile);
+ const handle=document.createElement('small');handle.textContent=profile?.username?'@'+profile.username:'Sargam singer';
+ const last=document.createElement('span');last.textContent=preview;
+ info.append(name,handle,last);button.append(avatar,info);
+ button.addEventListener('click',()=>openMessageThread(profile));return button;
+}
+async function searchMessageSingers(query){
+ const host=$('#messageSearchResults');if(!host)return;
+ if(!currentUser||!supabaseClient){host.hidden=false;host.innerHTML='<div class="empty-card"><b>Sign in first</b><p>Log in to find and message singers.</p><button class="primary" id="messageSignInBtn" type="button">Sign in</button></div>';$('#messageSignInBtn')?.addEventListener('click',()=>openAuth('login'));return}
+ const term=query.trim();if(term.length<2){host.hidden=true;host.innerHTML='';return}
+ host.hidden=false;host.textContent='Searching singers…';
+ try{
+  const safe=term.replace(/[,%()]/g,' ').trim();
+  const {data,error}=await supabaseClient.from('singer_profiles').select('user_id,display_name,username').neq('user_id',currentUser.id).or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').limit(15);
+  if(error)throw error;
+  host.innerHTML='';
+  if(!data?.length){host.innerHTML='<div class="empty-card"><b>No singers found</b><p>Try another name or username.</p></div>';return}
+  data.forEach(profile=>host.append(renderMessagePerson(profile,'Tap to start a private chat')));
+ }catch(e){host.textContent='Could not search singers: '+(e.message||'Please retry.')}
+}
+async function refreshMessageConversations(){
+ const host=$('#messageConversations');if(!host)return;
+ if(!supabaseClient||!currentUser){host.innerHTML='<div class="empty-card"><div class="empty-icon">🔒</div><b>Sign in to use Messages</b><p>Chat privately with other Sargam singers.</p><button class="primary" id="messageLoginBtn" type="button">Sign in</button></div>';$('#messageLoginBtn')?.addEventListener('click',()=>openAuth('login'));return}
+ host.innerHTML='<div class="empty-card">Loading conversations…</div>';
+ try{
+  const id=currentUser.id;
+  const {data,error}=await supabaseClient.from('direct_messages').select('id,sender_id,recipient_id,body,read_at,created_at').or('sender_id.eq.'+id+',recipient_id.eq.'+id).order('created_at',{ascending:false}).limit(200);
+  if(error)throw error;
+  const latest=new Map();
+  (data||[]).forEach(msg=>{const other=msg.sender_id===id?msg.recipient_id:msg.sender_id;if(!latest.has(other))latest.set(other,msg)});
+  if(!latest.size){host.innerHTML='<div class="empty-card"><div class="empty-icon">✉</div><b>No conversations yet</b><p>Search a singer above and send your first message.</p></div>';return}
+  const ids=[...latest.keys()];
+  const {data:profiles,error:profileError}=await supabaseClient.from('singer_profiles').select('user_id,display_name,username').in('user_id',ids);
+  if(profileError)throw profileError;
+  const map=new Map((profiles||[]).map(p=>[p.user_id,p]));
+  host.innerHTML='';
+  ids.forEach(other=>{const msg=latest.get(other);const profile=map.get(other)||{user_id:other,display_name:'Sargam singer'};const preview=(msg.sender_id===id?'You: ':'')+msg.body;host.append(renderMessagePerson(profile,preview.slice(0,90)))});
+ }catch(e){host.textContent='Could not load messages: '+(e.message||'Please retry.')}
+}
+async function openMessageThread(profile){
+ if(!currentUser||!supabaseClient){openAuth('login');return}
+ activeMessageUser=profile;$('#messageThreadName').textContent=messageProfileLabel(profile);$('#messageThreadHandle').textContent=profile.username?'@'+profile.username:'Sargam singer';
+ $('#messageThreadPanel').hidden=false;$('#messageConversations').hidden=true;$('#messageSearchResults').hidden=true;
+ await refreshMessageThread();$('#messageComposer').focus();
+}
+async function refreshMessageThread(){
+ if(!activeMessageUser||!currentUser||!supabaseClient)return;
+ const host=$('#messageThread');host.innerHTML='<p class="tiny-note">Loading messages…</p>';
+ const me=currentUser.id,other=activeMessageUser.user_id;
+ try{
+  const filter='and(sender_id.eq.'+me+',recipient_id.eq.'+other+'),and(sender_id.eq.'+other+',recipient_id.eq.'+me+')';
+  const {data,error}=await supabaseClient.from('direct_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or(filter).order('created_at',{ascending:true}).limit(150);
+  if(error)throw error;
+  host.innerHTML='';
+  if(!data?.length){host.innerHTML='<p class="tiny-note">Say hello and start the conversation.</p>'}
+  (data||[]).forEach(msg=>{const bubble=document.createElement('div');bubble.className='message-bubble'+(msg.sender_id===me?' mine':'');const body=document.createElement('div');body.textContent=msg.body;const time=document.createElement('time');time.textContent=new Date(msg.created_at).toLocaleString();bubble.append(body,time);host.append(bubble)});
+  host.scrollTop=host.scrollHeight;
+  const {error:readError}=await supabaseClient.from('direct_messages').update({read_at:new Date().toISOString()}).eq('sender_id',other).eq('recipient_id',me).is('read_at',null);
+  if(readError)console.warn('Could not mark messages read',readError);
+ }catch(e){host.textContent='Could not open chat: '+(e.message||'Please retry.')}
+}
+async function sendDirectMessage(event){
+ event.preventDefault();if(!currentUser||!activeMessageUser)return;
+ const field=$('#messageComposer'),body=field.value.trim();if(!body)return;
+ const send=$('#messageSendForm button[type="submit"]');send.disabled=true;
+ try{
+  const {error}=await supabaseClient.from('direct_messages').insert({sender_id:currentUser.id,recipient_id:activeMessageUser.user_id,body});
+  if(error)throw error;field.value='';await refreshMessageThread();await refreshMessageConversations();
+ }catch(e){toast('Message not sent: '+(e.message||'Please retry.'))}
+ finally{send.disabled=false;field.focus()}
+}
+function setupMessageRealtime(){
+ if(!supabaseClient||!currentUser)return;
+ if(messageRealtimeChannel){supabaseClient.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null}
+ messageRealtimeChannel=supabaseClient.channel('sargam-direct-messages-'+currentUser.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},payload=>{
+   const m=payload.new||{};if(m.sender_id===currentUser?.id||m.recipient_id===currentUser?.id){refreshMessageConversations();if(activeMessageUser&&(m.sender_id===activeMessageUser.user_id||m.recipient_id===activeMessageUser.user_id))refreshMessageThread()}
+  }).subscribe();
+}
+$('#messageSearch')?.addEventListener('input',e=>{clearTimeout(messageSearchTimer);const q=e.target.value;messageSearchTimer=setTimeout(()=>searchMessageSingers(q),250)});
+$('#clearMessageSearch')?.addEventListener('click',()=>{$('#messageSearch').value='';$('#messageSearchResults').hidden=true;$('#messageSearchResults').innerHTML=''});
+$('#messageSendForm')?.addEventListener('submit',sendDirectMessage);
+$('#messageBackBtn')?.addEventListener('click',()=>{activeMessageUser=null;$('#messageThreadPanel').hidden=true;$('#messageConversations').hidden=false;refreshMessageConversations()});
+\nasync function initAuth(){if(!authConfigured()){updateProfile(null);return}try{supabaseClient=window.supabase.createClient(window.SARGAM_CONFIG.supabaseUrl,window.SARGAM_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;updateProfile(data.session?.user||null);if(data.session?.user)setupMessageRealtime();supabaseClient.auth.onAuthStateChange((event,session)=>{updateProfile(session?.user||null);if(session?.user)setupMessageRealtime();else if(messageRealtimeChannel){supabaseClient.removeChannel(messageRealtimeChannel);messageRealtimeChannel=null;activeMessageUser=null;}if(event==='PASSWORD_RECOVERY'){openAuth('recovery');$('#authMessage').textContent='Enter a new password for your account.';return}if(session?.user&&event!=='PASSWORD_RECOVERY'){closeAuth();if(event==='SIGNED_IN'){showTab('profile');refreshPartyRooms()}}})}catch(e){console.error('Auth initialization failed',e);toast('Account service could not connect. Please try again later.')}}
 
 $('#profileSettingsBtn').onclick=()=>{if(currentUser){$('#drawerBackdrop').hidden=false;refreshWallet()}else openAuth('login')};$('#viewMyRecordings').onclick=()=>showTab('recordings');
 $('#signupBtn').onclick=()=>{if(!authConfigured()){toast('Supabase connection is missing from this app build.');return}openAuth('login')};
