@@ -1,4 +1,8 @@
 
+const songs=[{title:'Original vocal practice',artist:'Sargam Studio demo',tag:'Practice'},{title:'Morning Raag',artist:'Sargam Studio instrumental demo',tag:'Classical'},{title:'Acoustic Feel',artist:'Sargam Studio instrumental demo',tag:'Indie'},{title:'Easy Melody',artist:'Sargam Studio instrumental demo',tag:'Hindi'},{title:'Sunrise Harmony',artist:'Sargam Studio original demo',tag:'English'}];
+const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];let selected=songs[0],recorder=null,chunks=[],audioUrl=null,latestRecordingBlob=null,started=0,tick=null,authMode='login',authMethod='email',supabaseClient=null,currentUser=null,otpPending=false;
+const authRedirectUrl=()=>'https://sargamstudio.github.io/Sargam-studio/';
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
 /* First-launch language selection */
 const languageScreen=$('#languageScreen');
 if(languageScreen){
@@ -16,10 +20,7 @@ if(languageScreen){
   toast('Your languages are saved!');
  });
 }
-\nconst songs=[{title:'Original vocal practice',artist:'Sargam Studio demo',tag:'Practice'},{title:'Morning Raag',artist:'Sargam Studio instrumental demo',tag:'Classical'},{title:'Acoustic Feel',artist:'Sargam Studio instrumental demo',tag:'Indie'},{title:'Easy Melody',artist:'Sargam Studio instrumental demo',tag:'Hindi'},{title:'Sunrise Harmony',artist:'Sargam Studio original demo',tag:'English'}];
-const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];let selected=songs[0],recorder=null,chunks=[],audioUrl=null,latestRecordingBlob=null,started=0,tick=null,authMode='login',authMethod='email',supabaseClient=null,currentUser=null,otpPending=false;
-const authRedirectUrl=()=>'https://sargamstudio.github.io/Sargam-studio/';
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+
 let homeCategory='For you';function renderSongs(target,filter='',category='For you'){const host=$(target);host.innerHTML='';const matches=songs.filter(s=>(s.title+' '+s.artist+' '+s.tag).toLowerCase().includes(filter.toLowerCase())&&(category==='For you'||s.tag.toLowerCase()===category.toLowerCase()));if(!matches.length){host.innerHTML='<div class="empty-card"><b>No demo songs in this category yet</b><p>Try another category or search.</p></div>';return}matches.forEach(s=>{const el=document.createElement('div');el.className='song';el.innerHTML=`<div class="song-art">♫</div><div class="song-info"><b></b><small></small></div><button>Sing</button>`;el.querySelector('b').textContent=s.title;el.querySelector('small').textContent=s.artist+' · '+s.tag;el.querySelector('button').onclick=()=>{selected=s;$('#selectedTitle').textContent=s.title;$('#selectedArtist').textContent=s.artist;showTab('sing')};host.append(el)})}
 function showTab(name){$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
