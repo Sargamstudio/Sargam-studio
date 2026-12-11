@@ -812,7 +812,10 @@ async function uploadSargamImage(file,kind){
   toast(kind==='avatar'?'Profile photo updated.':'Profile cover updated.');
  }catch(e){toast('Photo upload failed: '+(e.message||'Check profile-media Storage setup.'))}
 }
-$('#profilePhotoInput')?.addEventListener('change',e=>{uploadSargamImage(e.target.files?.[0],'avatar');e.target.value=''});
+$('#profileAvatar')?.addEventListener('click',()=>{if(!currentUser){openAuth('login');return}$('#profilePhotoInput')?.click()});
+$('#profileCover')?.addEventListener('click',e=>{if(e.target.closest('button,a'))return;if(!currentUser){openAuth('login');return}$('#profileCoverInput')?.click()});
+const profilePhotoPicker=document.createElement('input');profilePhotoPicker.type='file';profilePhotoPicker.accept='image/*';profilePhotoPicker.hidden=true;profilePhotoPicker.id='profilePhotoInput';document.body.append(profilePhotoPicker);
+profilePhotoPicker.addEventListener('change',e=>{uploadSargamImage(e.target.files?.[0],'avatar');e.target.value=''});
 $('#profileCoverInput')?.addEventListener('change',e=>{uploadSargamImage(e.target.files?.[0],'cover');e.target.value=''});
 $('#partyBackgroundInput')?.addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';
@@ -1036,11 +1039,57 @@ function setProfileSection(name){
  const key=allowed.includes(name)?name:'songs';
  document.querySelectorAll('[data-profile-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.profilePanel===key));
  document.querySelectorAll('#profileSectionTabs [data-profile-tab]').forEach(button=>button.classList.toggle('active',button.dataset.profileTab===key));
- if(key==='songs'&&typeof refreshProfileSongStats==='function')refreshProfileSongStats();
- if(key==='followers'||key==='following')refreshSingerStats();
+ if(key==='songs'||key==='covers'||key==='drafts')refreshProfileSongStats();
+ if(key==='followers'||key==='following'){refreshSingerStats();refreshProfileConnections(key)}
+ if(key==='moments')refreshMyProfileMoments();
+ if(key==='gifts')refreshWallet();
 }
 document.querySelectorAll('[data-profile-tab]').forEach(button=>button.addEventListener('click',()=>setProfileSection(button.dataset.profileTab)));
 document.querySelectorAll('[data-open-main-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.openMainTab;document.querySelector('[data-tab="'+tab+'"]')?.click()}));
+
+
+// Profile sections: load real account data instead of decorative counters.
+async function refreshProfileConnections(kind){
+ const host=$('#profile'+(kind==='followers'?'Followers':'Following')+'List');
+ if(!host)return;
+ if(!currentUser||!supabaseClient){host.innerHTML='<p class="tiny-note">Sign in to view this list.</p>';return}
+ host.innerHTML='<p class="tiny-note">Loading singers…</p>';
+ try{
+  const column=kind==='followers'?'following_id':'follower_id';
+  const target=kind==='followers'?'follower_id':'following_id';
+  const {data:edges,error}=await supabaseClient.from('singer_follows').select(target).eq(column,currentUser.id).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const ids=(edges||[]).map(row=>row[target]);
+  if(!ids.length){host.innerHTML='<div class="profile-info-card"><b>No '+kind+' yet</b><p>'+ (kind==='followers'?'When singers follow you, they will appear here.':'Find singers in Moment and follow their music.')+'</p></div>';return}
+  const {data:profiles,error:profileError}=await supabaseClient.from('singer_profiles').select('user_id,display_name,username').in('user_id',ids);
+  if(profileError)throw profileError;
+  const byId=new Map((profiles||[]).map(p=>[p.user_id,p]));
+  host.innerHTML='';
+  ids.forEach(id=>{
+   const p=byId.get(id)||{user_id:id,display_name:'Sargam singer'};
+   const row=document.createElement('div');row.className='profile-connection-row';
+   const avatar=document.createElement('span');avatar.className='profile-connection-avatar';avatar.textContent=(p.display_name||'S').trim().charAt(0).toUpperCase();
+   const info=document.createElement('span');info.className='profile-connection-info';
+   const name=document.createElement('b');name.textContent=p.display_name||'Singer';
+   const handle=document.createElement('small');handle.textContent=p.username?'@'+p.username:'Sargam singer';
+   info.append(name,handle);row.append(avatar,info);host.append(row);
+  });
+ }catch(error){host.innerHTML='';const msg=document.createElement('p');msg.className='tiny-note';msg.textContent='Could not load '+kind+': '+(error.message||'Please retry.');host.append(msg)}
+}
+async function refreshMyProfileMoments(){
+ const panel=document.querySelector('[data-profile-panel="moments"]');
+ if(!panel||!currentUser||!supabaseClient)return;
+ const old=panel.querySelector('.profile-moments-list');
+ if(old)old.remove();
+ const host=document.createElement('div');host.className='profile-moments-list';host.innerHTML='<p class="tiny-note">Loading your Moments…</p>';panel.append(host);
+ try{
+  const {data,error}=await supabaseClient.from('moments').select('id,caption,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  host.innerHTML='';
+  if(!data?.length){host.innerHTML='<div class="profile-info-card"><b>No Moments yet</b><p>Share your first update from the Moment tab.</p><button class="primary" type="button" data-open-main-tab="moment">Open Moments</button></div>';host.querySelector('[data-open-main-tab]')?.addEventListener('click',()=>showTab('moment'));return}
+  data.forEach(item=>{const card=document.createElement('article');card.className='profile-info-card';const caption=document.createElement('p');caption.textContent=item.caption||'Shared a Moment';const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString();card.append(caption,date);host.append(card)});
+ }catch(error){host.textContent='Could not load Moments: '+(error.message||'Please retry.')}
+}
 
 setAuthMethod('email');initAuth();
 // Sargam Studio is online-first: do not register an offline service worker.
