@@ -59,7 +59,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;const target=document.getElementById('page-'+name);if(!target){console.warn('Unknown Sargam page:',name);toast('This section is not available yet.');return false}$('.page').forEach(p=>p.classList.toggle('active',p===target));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(name==='me'){refreshProfileSongStats();refreshSingerStats();refreshWallet();checkAdminAccess()}if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120);return true}
+function showTab(name){const requested=name;const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;const target=document.getElementById('page-'+name);if(!target){console.warn('Unknown Sargam page:',name);toast('This section is not available yet.');return false}$$('.page').forEach(p=>p.classList.toggle('active',p===target));$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts();if(name==='message')refreshMessageConversations();if(name==='me'){refreshProfileSongStats();refreshSingerStats();refreshWallet();checkAdminAccess()}if(requested==='discover')setTimeout(()=>{const search=$('#songSearch');search?.scrollIntoView({behavior:'smooth',block:'center'});search?.focus()},120);return true}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -494,7 +494,7 @@ async function startCoinRecharge(rupees,button){
   $('#paymentNote').textContent=message;toast(message);
  }finally{if(button)button.disabled=false}
 }
-$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>startCoinRecharge(Number(btn.dataset.recharge),btn)));
+$$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>startCoinRecharge(Number(btn.dataset.recharge),btn)));
 
 function authConfigured(){return !!(window.SARGAM_CONFIG?.supabaseUrl&&window.SARGAM_CONFIG?.supabaseAnonKey&&window.supabase?.createClient)}
 function openAuth(mode='login'){$('#authBackdrop').classList.add('open');$('#authChoiceActions').hidden=false;$('#authDetail').hidden=true;$('#authTitle').textContent='Enjoy all features after log in.';applyAppLanguage();$('#authDetailMessage').textContent='';if(mode!=='login')showAuthDetails(mode)}
