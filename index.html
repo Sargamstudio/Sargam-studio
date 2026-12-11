@@ -87,14 +87,14 @@
   <div id="partyRoomChat" class="party-room-chat party-room-chat-feed" aria-live="polite"><div class="party-chat-empty">Welcome! Say hello to everyone 👋</div></div>
   <form class="party-room-compose" id="partyChatForm">
    <input id="partyChatInput" maxlength="240" placeholder="Say something..." aria-label="Write a party message">
-   <button class="party-compose-mic" id="partyMicToggle" type="button" aria-label="Mute microphone">🎙</button>
+   <button class="party-compose-mic" id="partyMicToggle" type="button" aria-label="Request microphone">🎤</button>
    <button class="party-compose-gift" id="partyGiftBtn" type="button" aria-label="Send free gift">🎁</button>
    <button class="party-compose-send" type="submit" aria-label="Send message">➤</button>
   </form>
   <div class="party-room-footer-tools"><button class="secondary" id="partyDuetBtn" type="button">🎤 Invite duet</button><button class="secondary" id="partyChatBtn" type="button">💬 Quick message</button></div>
   <div id="partyLivePeople" class="party-live-people-list" aria-label="Online members"></div>
   <div id="partyRemoteAudio" class="party-remote-audio" aria-label="Other singers audio"></div>
-  <p class="party-live-note">Use headphones to reduce echo. Allow microphone access when your browser asks.</p>
+  <p class="party-live-note">100 members can listen together. Up to 8 members can use live microphones; tap 🎤 to request a mic. Use headphones to reduce echo.</p>
  </div>
 </section>
 <section class="page" id="page-sing"><div class="eyebrow">SINGING ROOM</div><h2>Make it yours.</h2><div class="record-card"><div class="record-art">♫</div><div class="record-meta"><small>NOW SELECTED</small><b id="selectedTitle">Original vocal practice</b><span id="selectedArtist">Sargam Studio demo</span></div><button class="change-btn" data-tab="discover">Change</button></div><div class="lyrics-box"><div class="eyebrow">PRACTICE LYRICS</div><p>Find your rhythm, let it flow<br>Every little note can glow<br>Your voice can tell a story<br>Sing your way to glory</p><small>Original practice lyrics · Not a commercial song</small></div><div class="record-controls"><div class="level" id="level"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="timer" id="timer">00:00</div><button class="record-btn" id="recordBtn" aria-label="Start recording"><span></span></button><div class="record-status" id="recordStatus">Tap the mic to start recording</div><div class="record-actions"><button class="secondary" id="playBtn" disabled>▶ Play recording</button><button class="secondary" id="downloadBtn" disabled>↓ Save audio</button></div>
@@ -207,5 +207,5 @@
   </div>
  </div>
 </div><div class="toast" id="toast" role="status"></div>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js?v=20261211-profile-2020-ui-22"></script><script src="app.js?v=20261211-party-room-final-24"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js?v=20261211-profile-2020-ui-22"></script><script src="app.js?v=20261211-party-room-listener-25"></script>
 </body></html>
