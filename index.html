@@ -74,6 +74,10 @@
  <div id="partyRoomsList" class="party-rooms-list"><div class="empty-card"><div class="empty-icon">♫</div><b>Loading party rooms…</b></div></div>
  <div id="partyLivePanel" class="party-live-panel" hidden>
   <div class="party-live-head"><div><div class="eyebrow">LIVE AUDIO ROOM</div><h2 id="partyLiveTitle">Sargam Party</h2><p id="partyLiveStatus">Connecting microphone…</p></div><span class="party-live-indicator">● LIVE</span></div>
+  
+  <div class="party-room-customize"><label class="profile-upload-btn">🖼 Set room photo/background<input id="partyBackgroundInput" type="file" accept="image/*" hidden></label></div>
+  <div class="party-social-tools"><button class="secondary" id="partyDuetBtn" type="button">🎤 Invite duet</button><button class="secondary" id="partyChatBtn" type="button">💬 Room message</button><button class="secondary" id="partyGiftBtn" type="button">🎁 Send gift</button></div>
+  <div id="partyRoomChat" class="party-room-chat" aria-live="polite"></div>
   <div class="party-live-actions"><button class="primary" id="partyMicToggle" type="button">🎙 Mute mic</button><button class="secondary" id="partyLiveExit" type="button">Leave live mic</button></div>
   <div class="party-live-people"><b>People in voice room</b><div id="partyLivePeople" class="party-live-people-list"></div></div>
   <div id="partyRemoteAudio" class="party-remote-audio" aria-label="Other singers audio"></div>
@@ -98,7 +102,8 @@
 <section class="page" id="page-me">
  <div class="profile-topline"><div><div class="eyebrow">SINGER PROFILE</div><h2>My Profile</h2></div><button class="profile-settings" id="profileSettingsBtn" type="button" aria-label="Account settings">⚙</button></div>
  <div class="profile-card profile-main-card">
-  <div class="profile-avatar" id="profileAvatar">♫</div><b id="profileName">Guest singer</b><span class="profile-handle" id="profileHandle">@guest</span><span class="profile-email" id="profileEmail">You are browsing as a guest</span>
+  <div class="profile-cover" id="profileCover"><div class="profile-avatar" id="profileAvatar">♫</div></div>
+  <div class="profile-cover-tools"><label class="profile-upload-btn">📷 Change cover<input id="profileCoverInput" type="file" accept="image/*" hidden></label><label class="profile-upload-btn">🖼 Change photo<input id="profilePhotoInput" type="file" accept="image/*" hidden></label></div><b id="profileName">Guest singer</b><span class="profile-handle" id="profileHandle">@guest</span><span class="profile-email" id="profileEmail">You are browsing as a guest</span>
   <div class="profile-stats"><div><strong id="profileFollowers">0</strong><span>Followers</span></div><div><strong id="profileFollowing">0</strong><span>Following</span></div><div><strong id="profileSongCount">0</strong><span>Songs</span></div></div>
   <button class="primary full" id="signupBtn">Create account / Sign in</button><div class="user-actions" id="userActions" hidden><button id="refreshProfileBtn">Refresh profile</button><button id="logoutBtn">Sign out</button></div>
  </div>
