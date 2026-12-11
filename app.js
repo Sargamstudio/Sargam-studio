@@ -193,12 +193,41 @@ function partyPeerAudioId(userId){return 'party-audio-'+userId.replace(/[^a-zA-Z
 function closePartyPeer(userId){const pc=partyPeers.get(userId);if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();partyPeers.delete(userId)}$('#'+partyPeerAudioId(userId))?.remove();partyIceQueue.delete(userId)}
 function updatePartyPeople(){
  const box=$('#partyLivePeople');if(!box||!partyChannel)return;
- const state=partyChannel.presenceState();const people=Object.values(state).flat().filter(x=>x&&x.user_id);
- const micLimit=partyRoomMode==='solo'?1:8;const speakers=people.filter(x=>x.speakerRequested).sort((a,b)=>String(a.speakerRequestedAt||a.joined_at||'').localeCompare(String(b.speakerRequestedAt||b.joined_at||''))).slice(0,micLimit);
- box.innerHTML='';people.forEach(person=>{const item=document.createElement('span');item.className='party-live-person';item.textContent=(person.display_name||'Singer')+(person.user_id===currentUser?.id?' (You)':'')+(speakers.some(x=>x.user_id===person.user_id)?' 🎤':' 👂');box.append(item)});
+ const state=partyChannel.presenceState();
+ const people=Object.values(state).flat().filter(x=>x&&x.user_id);
+ const micLimit=partyRoomMode==='solo'?1:8;
+ const requested=people.filter(x=>x.speakerRequested).sort((a,b)=>String(a.speakerRequestedAt||a.joined_at||'').localeCompare(String(b.speakerRequestedAt||b.joined_at||'')));
+ const speakers=requested.slice(0,micLimit);
+ const activeIds=new Set(speakers.map(x=>x.user_id));
+ const waiting=requested.slice(micLimit);
+ box.innerHTML='';
+ people.forEach(person=>{
+  const item=document.createElement('span');
+  item.className='party-live-person'+(activeIds.has(person.user_id)?' is-speaker':waiting.some(x=>x.user_id===person.user_id)?' is-waiting':' is-listener');
+  const role=person.user_id===activeParty?.hostId?' · Host':'';
+  const stateLabel=activeIds.has(person.user_id)?' 🎤 On mic':waiting.some(x=>x.user_id===person.user_id)?' ⏳ Mic queue':' 👂 Listening';
+  item.textContent=(person.display_name||'Singer')+(person.user_id===currentUser?.id?' (You)':'')+role+stateLabel;
+  box.append(item);
+ });
  const online=$('#partyOnlineCount');if(online)online.textContent=people.length+' / 100 Online';
- const grid=$('#partySeatGrid');if(grid){grid.innerHTML='';for(let i=0;i<8;i++){const person=speakers[i];const seat=document.createElement('div');seat.className='party-seat'+(person?'':' empty');const avatar=document.createElement('span');avatar.className='party-seat-avatar'+(person?.user_id===currentUser?.id?' you':'')+(person?.user_id===activeParty?.hostId?' host':'');avatar.textContent=person?'🎤':'＋';const label=document.createElement('small');label.textContent=person?(person.display_name||'Singer'):'Open mic';seat.append(avatar,label);grid.append(seat)}}
- const status=$('#partyLiveStatus');if(status)status.textContent=people.length+' members · '+speakers.length+'/8 microphones · '+(people.length-speakers.length)+' listening';
+ const grid=$('#partySeatGrid');
+ if(grid){
+  grid.innerHTML='';
+  const visibleSeats=partyRoomMode==='solo'?1:8;
+  for(let i=0;i<visibleSeats;i++){
+   const person=speakers[i];
+   const seat=document.createElement('div');
+   seat.className='party-seat'+(person?'':' empty');
+   const avatar=document.createElement('span');
+   avatar.className='party-seat-avatar'+(person?.user_id===currentUser?.id?' you':'')+(person?.user_id===activeParty?.hostId?' host':'');
+   avatar.textContent=person?'🎤':'＋';
+   const label=document.createElement('small');
+   label.textContent=person?(person.display_name||'Singer')+(person.user_id===activeParty?.hostId?' · Host':''):'Open mic';
+   seat.append(avatar,label);grid.append(seat);
+  }
+ }
+ const status=$('#partyLiveStatus');
+ if(status)status.textContent=people.length+' members · '+speakers.length+'/'+micLimit+' live mics · '+waiting.length+' waiting · '+(people.length-speakers.length-waiting.length)+' listening';
 }
 async function createPartyPeer(userId,initiator){
  if(partyPeers.has(userId)||!partyChannel)return partyPeers.get(userId);
@@ -260,7 +289,6 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null,roomMode='mult
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
   partyChannel.on('broadcast',{event:'party_message'},({payload})=>{if(payload?.message)partyRoomNotice(payload.message,'message',payload.name||'Singer')});
   partyChannel.on('broadcast',{event:'party_song_start'},({payload})=>handlePartySongStart(payload));
-  partyChannel.on('broadcast',{event:'party_mode'},({payload})=>{if(payload?.mode)renderPartyRoomMode(payload.mode,false)});
   partyChannel.on('postgres_changes',{event:'*',schema:'public',table:'party_room_songs',filter:'room_id=eq.'+roomId},()=>refreshPartySongQueue());
   partyChannel.on('broadcast',{event:'party_mode'},({payload})=>{if(payload?.mode)renderPartyRoomMode(payload.mode,false)});
   partyChannel.on('broadcast',{event:'party_song_request'},({payload})=>{if(payload?.title)addPartyQueueItem(payload,false)});
