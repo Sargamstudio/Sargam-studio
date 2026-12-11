@@ -112,31 +112,45 @@
   <form id="messageSendForm" class="message-send-form"><textarea id="messageComposer" maxlength="2000" rows="2" placeholder="Write a message…" required></textarea><button class="primary" type="submit">Send</button></form>
  </section>
 </section>
-<section class="page" id="page-me">
- <div class="profile-topline"><div><div class="eyebrow">SINGER PROFILE</div><h2>My Profile</h2></div><button class="profile-settings" id="profileSettingsBtn" type="button" aria-label="Account settings">⚙</button></div>
- <div class="profile-card profile-main-card starmaker-profile-card">
-  <div class="profile-cover" id="profileCover"><div class="profile-avatar" id="profileAvatar">♫</div><span class="profile-level-pill" id="profileLevel">LV. 0</span></div>
-  <div class="profile-cover-tools"><label class="profile-upload-btn">📷 Change cover<input id="profileCoverInput" type="file" accept="image/*" hidden></label><label class="profile-upload-btn">🖼 Change photo<input id="profilePhotoInput" type="file" accept="image/*" hidden></label></div>
-  <b id="profileName">Guest singer</b><span class="profile-handle" id="profileHandle">@guest</span><span class="profile-email" id="profileEmail">You are browsing as a guest</span><p class="profile-bio" id="profileBio">Your voice, your stage. Add a short bio to introduce yourself.</p>
-  <div class="profile-stats"><button type="button" data-profile-tab="followers"><strong id="profileFollowers">0</strong><span>Followers</span></button><button type="button" data-profile-tab="following"><strong id="profileFollowing">0</strong><span>Following</span></button><button type="button" data-profile-tab="songs"><strong id="profileSongCount">0</strong><span>Songs</span></button></div>
-  <button class="primary full" id="signupBtn">Create account / Sign in</button><div class="user-actions" id="userActions" hidden><button id="refreshProfileBtn">Refresh profile</button><button id="logoutBtn">Sign out</button></div>
+<section class="page profile-xml-page" id="page-me">
+ <div class="profile-xml-topbar"><div><div class="eyebrow">SINGER PROFILE</div><h2>My Profile</h2></div><button class="profile-settings" id="profileSettingsBtn" type="button" aria-label="Account settings">⚙</button></div>
+ <div class="profile-xml-cover-wrap">
+  <div class="profile-xml-cover" id="profileCover"><span class="profile-level-pill" id="profileLevel">LV. 0</span></div>
+  <div class="profile-xml-avatar" id="profileAvatar">♫</div>
+  <div class="profile-xml-cover-actions">
+   <label class="profile-upload-btn">📷 Cover<input id="profileCoverInput" type="file" accept="image/*" hidden></label>
+   <label class="profile-upload-btn">🖼 Photo<input id="profilePhotoInput" type="file" accept="image/*" hidden></label>
+  </div>
  </div>
- <nav class="profile-section-tabs" id="profileSectionTabs" aria-label="Singer profile sections">
+ <div class="profile-xml-details">
+  <b id="profileName">Guest singer</b><span class="profile-handle" id="profileHandle">@guest</span><span class="profile-email" id="profileEmail">You are browsing as a guest</span>
+  <p class="profile-bio" id="profileBio">Your voice, your stage. Add a short bio to introduce yourself.</p>
+  <div class="profile-xml-stats">
+   <button type="button" data-profile-tab="followers"><strong id="profileFollowers">0</strong><span>Followers</span></button>
+   <button type="button" data-profile-tab="following"><strong id="profileFollowing">0</strong><span>Following</span></button>
+   <button type="button" data-profile-tab="songs"><strong id="profileSongCount">0</strong><span>Songs</span></button>
+  </div>
+  <button class="primary full" id="signupBtn">Create account / Sign in</button>
+  <div class="user-actions" id="userActions" hidden><button id="refreshProfileBtn">Refresh profile</button><button id="logoutBtn">Sign out</button></div>
+ </div>
+ <nav class="profile-section-tabs profile-xml-tabs" id="profileSectionTabs" aria-label="Singer profile sections">
   <button class="active" data-profile-tab="overview">Home</button><button data-profile-tab="moments">Moments</button><button data-profile-tab="songs">Songs</button><button data-profile-tab="followers">Followers</button><button data-profile-tab="following">Following</button><button data-profile-tab="gifts">Gifts</button><button data-profile-tab="rank">Rank</button><button data-profile-tab="covers">Covers</button><button data-profile-tab="duets">Duet</button><button data-profile-tab="albums">Albums</button><button data-profile-tab="drafts">Drafts</button>
  </nav>
- <div class="profile-tab-panel active" data-profile-panel="overview"><div class="profile-feature-grid"><button data-profile-tab="moments"><span>💫</span><b>My Moments</b><small>Share your singing life</small></button><button data-profile-tab="albums"><span>🎼</span><b>Albums</b><small>Your music collections</small></button><button data-profile-tab="rank"><span>🏆</span><b>My Rank</b><small>Community progress</small></button><button data-profile-tab="gifts"><span>🎁</span><b>Gifts</b><small>Appreciation from fans</small></button></div><div class="profile-songs-panel"><div class="section-head"><div><div class="eyebrow">YOUR MUSIC</div><h2>My Songs</h2></div><button class="text-btn" data-profile-tab="songs">View all</button></div><div id="profileSongPreview" class="profile-song-preview"><p class="tiny-note">Your saved recordings will appear here.</p></div></div></div>
- <div class="profile-tab-panel" data-profile-panel="moments"><div class="profile-info-card"><b>Moments</b><p>Share photos, updates and singing highlights with the Sargam community.</p><button class="primary" type="button" data-open-main-tab="moment">Open Moments</button></div></div>
- <div class="profile-tab-panel" data-profile-panel="songs"><div class="profile-songs-panel"><div class="section-head"><div><div class="eyebrow">YOUR MUSIC</div><h2>My Songs & Recordings</h2></div><button class="text-btn" id="viewMyRecordings">Open recorder</button></div><div id="profileSongList" class="profile-song-preview"><p class="tiny-note">Your saved recordings will appear here.</p></div></div></div>
- <div class="profile-tab-panel" data-profile-panel="followers"><div class="profile-info-card"><b>Your Followers</b><p>People who follow your singing profile.</p><strong id="profileFollowersDetail">0 followers</strong></div></div>
- <div class="profile-tab-panel" data-profile-panel="following"><div class="profile-info-card"><b>Following</b><p>Singers you follow and support.</p><strong id="profileFollowingDetail">Following 0 singers</strong></div></div>
- <div class="profile-tab-panel" data-profile-panel="gifts"><div class="profile-info-card"><b>🎁 Gifts</b><p>Virtual gifts and fan appreciation will appear here when gift transactions are connected.</p></div></div>
- <div class="profile-tab-panel" data-profile-panel="rank"><div class="profile-info-card"><b>🏆 Singer Rank</b><p>Your rank and level progress will appear here when the points and ranking system is enabled.</p></div></div>
- <div class="profile-tab-panel" data-profile-panel="covers"><div class="profile-info-card"><b>🎤 Covers</b><p>Your cover performances will be collected here.</p><button class="primary" type="button" data-open-main-tab="sing">Record a cover</button></div></div>
- <div class="profile-tab-panel" data-profile-panel="duets"><div class="profile-info-card"><b>🎶 Duet performances</b><p>Your duet invitations and shared performances will appear here.</p><button class="primary" type="button" data-open-main-tab="party">Open Party</button></div></div>
- <div class="profile-tab-panel" data-profile-panel="albums"><div class="profile-info-card"><b>🎼 My Albums</b><p>Create a collection of your favourite recordings and performances.</p></div></div>
- <div class="profile-tab-panel" data-profile-panel="drafts"><div class="profile-info-card"><b>📝 Drafts</b><p>Saved unfinished recordings and drafts will appear here.</p><button class="primary" type="button" data-open-main-tab="sing">Open recordings</button></div></div>
+ <div class="profile-xml-content">
+  <div class="profile-tab-panel active" data-profile-panel="overview"><div class="profile-feature-grid"><button data-profile-tab="moments"><span>💫</span><b>My Moments</b><small>Share your singing life</small></button><button data-profile-tab="albums"><span>🎼</span><b>Albums</b><small>Your music collections</small></button><button data-profile-tab="rank"><span>🏆</span><b>My Rank</b><small>Community progress</small></button><button data-profile-tab="gifts"><span>🎁</span><b>Gifts</b><small>Appreciation from fans</small></button></div><div class="profile-songs-panel"><div class="section-head"><div><div class="eyebrow">YOUR MUSIC</div><h2>My Songs</h2></div><button class="text-btn" data-profile-tab="songs">View all</button></div><div id="profileSongPreview" class="profile-song-preview"><p class="tiny-note">Your saved recordings will appear here.</p></div></div></div>
+  <div class="profile-tab-panel" data-profile-panel="moments"><div class="profile-info-card"><b>Moments</b><p>Share photos, updates and singing highlights with the Sargam community.</p><button class="primary" type="button" data-open-main-tab="moment">Open Moments</button></div></div>
+  <div class="profile-tab-panel" data-profile-panel="songs"><div class="profile-songs-panel"><div class="section-head"><div><div class="eyebrow">YOUR MUSIC</div><h2>My Songs & Recordings</h2></div><button class="text-btn" id="viewMyRecordings">Open recorder</button></div><div id="profileSongList" class="profile-song-preview"><p class="tiny-note">Your saved recordings will appear here.</p></div></div></div>
+  <div class="profile-tab-panel" data-profile-panel="followers"><div class="profile-info-card"><b>Your Followers</b><p>People who follow your singing profile.</p><strong id="profileFollowersDetail">0 followers</strong></div></div>
+  <div class="profile-tab-panel" data-profile-panel="following"><div class="profile-info-card"><b>Following</b><p>Singers you follow and support.</p><strong id="profileFollowingDetail">Following 0 singers</strong></div></div>
+  <div class="profile-tab-panel" data-profile-panel="gifts"><div class="profile-info-card"><b>🎁 Gifts</b><p>Virtual gifts and fan appreciation will appear here when gift transactions are connected.</p></div></div>
+  <div class="profile-tab-panel" data-profile-panel="rank"><div class="profile-info-card"><b>🏆 Singer Rank</b><p>Your rank and level progress will appear here when the points and ranking system is enabled.</p></div></div>
+  <div class="profile-tab-panel" data-profile-panel="covers"><div class="profile-info-card"><b>🎤 Covers</b><p>Your cover performances will be collected here.</p><button class="primary" type="button" data-open-main-tab="sing">Record a cover</button></div></div>
+  <div class="profile-tab-panel" data-profile-panel="duets"><div class="profile-info-card"><b>🎶 Duet performances</b><p>Your duet invitations and shared performances will appear here.</p><button class="primary" type="button" data-open-main-tab="party">Open Party</button></div></div>
+  <div class="profile-tab-panel" data-profile-panel="albums"><div class="profile-info-card"><b>🎼 My Albums</b><p>Create a collection of your favourite recordings and performances.</p></div></div>
+  <div class="profile-tab-panel" data-profile-panel="drafts"><div class="profile-info-card"><b>📝 Drafts</b><p>Saved unfinished recordings and drafts will appear here.</p><button class="primary" type="button" data-open-main-tab="sing">Open recordings</button></div></div>
+ </div>
  <div class="security-note"><b>🔒 Privacy first</b><p>Your account details are securely handled by Supabase Auth.</p></div>
-<section class="admin-entry" id="adminEntry" hidden><div class="section-head"><div><div class="eyebrow">STAFF TOOLS</div><h2>Admin Moderation</h2></div><button class="text-btn" id="openAdminPanel" type="button">Open</button></div></section>
+ <section class="admin-entry" id="adminEntry" hidden><div class="section-head"><div><div class="eyebrow">STAFF TOOLS</div><h2>Admin Moderation</h2></div><button class="text-btn" id="openAdminPanel" type="button">Open</button></div></section>
  <section class="admin-panel" id="adminPanel" hidden><div class="section-head"><div><div class="eyebrow">SARGAM SAFETY</div><h2>Report Review</h2></div><button class="text-btn" id="refreshAdminReports" type="button">↻ Refresh</button></div><p class="tiny-note" id="adminPanelNotice">Only approved moderators can view reports.</p><div id="adminReportsList" class="admin-reports-list"></div></section>
 </section>
 </main><footer>© 2026 Sargam Studio <span>Made for music lovers</span></footer>
