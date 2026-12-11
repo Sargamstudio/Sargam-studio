@@ -39,7 +39,7 @@ Phone OTP requires the Supabase Phone provider and an SMS provider to be configu
 
 ## Not yet production-complete
 
-The current prototype is not a full StarMaker replacement. A licensed karaoke catalogue and timed lyrics, production-grade pitch correction/audio effects, synchronized duet/video recording, reliable live rooms, chat and notifications, moderation/reporting/blocking, account deletion, payment gateway and coin-recharge fulfillment still require implementation, testing, and/or third-party services. Music must be properly licensed before public distribution.
+The current prototype is not a full StarMaker replacement. A licensed karaoke catalogue and timed lyrics, production-grade pitch correction/audio effects, synchronized duet/video recording, reliable live rooms, chat and notifications, moderation review tools, account deletion, payment gateway and coin-recharge fulfillment still require implementation, testing, and/or third-party services. Music must be properly licensed before public distribution.
 
 ## Local preview
 
