@@ -258,14 +258,14 @@ async function openPartyLive(roomId,roomCode,roomName,hostId=null){
   $('#partyMicToggle').textContent='🎤';$('#partyMicToggle').setAttribute('aria-label','Request microphone');$('#partyMicToggle').classList.remove('muted');
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
-  partyChannel.on('broadcast',{event:'party_message'},({payload})=>partyRoomNotice((payload?.name||'Singer')+': '+(payload?.message||'')));
+  partyChannel.on('broadcast',{event:'party_message'},({payload})=>{if(payload?.message)partyRoomNotice(payload.message,'message',payload.name||'Singer')});
   partyChannel.on('broadcast',{event:'party_duet'},({payload})=>partyRoomNotice(payload?.message||'Duet invite received.','duet'));
   partyChannel.on('broadcast',{event:'party_gift'},({payload})=>partyRoomNotice((payload?.name||'Singer')+' sent '+(payload?.gift||'🎁')+' (free room gift).','gift'));
   partyChannel.on('broadcast',{event:'room_background'},({payload})=>{if(payload?.url)$('#partyLivePanel').style.backgroundImage='linear-gradient(#171323d9,#171323e8),url("'+payload.url+'")'});
   partyChannel.on('presence',{event:'sync'},()=>syncPartyPeers());
   partyChannel.subscribe(async(status,channelError)=>{
    if(status==='SUBSCRIBED'){
-    try{await partyChannel.track({user_id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer',joined_at:new Date().toISOString(),speakerRequested:false,speakerRequestedAt:null});$('#partyLiveStatus').textContent='You joined as a listener. Tap the microphone to request a live mic.';syncPartyPeers()}
+    try{await partyChannel.track({user_id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer',joined_at:new Date().toISOString(),speakerRequested:false,speakerRequestedAt:null});$('#partyLiveStatus').textContent='You joined as a listener. Tap the microphone to request a live mic.';await refreshPartyChatHistory();syncPartyPeers()}
     catch(e){console.warn(e);$('#partyLiveStatus').textContent='Could not publish your live presence.'}
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){const detail=channelError?.message||status;const s=$('#partyLiveStatus');if(s)s.textContent='Party connection failed: '+detail;showAppError('Party room connection failed',detail);if(partyLocalStream){partyLocalStream.getTracks().forEach(t=>t.stop());partyLocalStream=null}}
   });
@@ -820,11 +820,23 @@ $('#partyBackgroundInput')?.addEventListener('change',async e=>{
   toast('Party background updated for this session.');
  }catch(err){toast('Room photo upload failed: '+(err.message||'Check Storage setup.'))}
 });
-function partyRoomNotice(message,kind='message'){
+function partyRoomNotice(message,kind='message',authorName=''){
  const host=$('#partyRoomChat');if(!host)return;
+ const empty=host.querySelector('.party-chat-empty');if(empty)empty.remove();
  const line=document.createElement('div');line.className='party-chat-line';
- const label=document.createElement('b');label.textContent=kind==='gift'?'🎁 Gift':kind==='duet'?'🎤 Duet invite':'💬 '+(currentUser?.user_metadata?.display_name||'Singer');
+ const label=document.createElement('b');label.textContent=kind==='gift'?'🎁 Gift':kind==='duet'?'🎤 Duet invite':'💬 '+(authorName||currentUser?.user_metadata?.display_name||'Singer');
  const body=document.createElement('span');body.textContent=message;line.append(label,body);host.append(line);host.scrollTop=host.scrollHeight;
+}
+async function refreshPartyChatHistory(){
+ if(!activeParty||!supabaseClient)return;
+ const host=$('#partyRoomChat');if(!host)return;
+ try{
+  const {data,error}=await supabaseClient.from('party_room_messages').select('id,author_name,body,created_at').eq('room_id',activeParty.roomId).order('created_at',{ascending:true}).limit(100);
+  if(error)throw error;
+  host.innerHTML='';
+  if(!data?.length){host.innerHTML='<div class="party-chat-empty">Welcome! Say hello to everyone 👋</div>';return}
+  data.forEach(row=>partyRoomNotice(row.body,'message',row.author_name));
+ }catch(error){showAppError('Party chat history could not load',error)}
 }
 $('#partyDuetBtn')?.addEventListener('click',async()=>{
  if(!activeParty||!partyChannel){toast('Join the live mic first.');return}
@@ -833,12 +845,16 @@ $('#partyDuetBtn')?.addEventListener('click',async()=>{
  partyRoomNotice(name+' invited the room to a duet.','duet');toast('Duet invite sent to the room.');
 });
 async function sendPartyChatMessage(message){
- if(!activeParty||!partyChannel){toast('Join the live mic first.');return}
+ if(!activeParty||!partyChannel||!currentUser){toast('Join the party room first.');return}
  message=(message||'').trim().slice(0,240);if(!message)return;
- const name=currentUser?.user_metadata?.display_name||currentUser?.email?.split('@')[0]||'Singer';
- const {error}=await partyChannel.send({type:'broadcast',event:'party_message',payload:{name,message}});
- if(error){showAppError('Message could not be sent',error);return}
- partyRoomNotice(name+': '+message);
+ const name=(currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer').slice(0,80);
+ try{
+  const {error:saveError}=await supabaseClient.from('party_room_messages').insert({room_id:activeParty.roomId,user_id:currentUser.id,author_name:name,body:message});
+  if(saveError)throw saveError;
+  const {error:broadcastError}=await partyChannel.send({type:'broadcast',event:'party_message',payload:{name,message}});
+  partyRoomNotice(message,'message',name);
+  if(broadcastError)toast('Message saved. Live delivery may be delayed.');
+ }catch(error){showAppError('Party message could not be saved',error)}
 }
 $('#partyChatForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=$('#partyChatInput');const message=input?.value||'';await sendPartyChatMessage(message);if(input)input.value=''});
 $('#partyChatBtn')?.addEventListener('click',async()=>{
