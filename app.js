@@ -195,7 +195,7 @@ function updatePartyPeople(){
  const box=$('#partyLivePeople');if(!box||!partyChannel)return;
  const state=partyChannel.presenceState();
  const people=Object.values(state).flat().filter(x=>x&&x.user_id);
- const micLimit=partyRoomMode==='solo'?1:8;
+ const micLimit=partyRoomMode==='solo'?1:9;
  const requested=people.filter(x=>x.speakerRequested).sort((a,b)=>String(a.speakerRequestedAt||a.joined_at||'').localeCompare(String(b.speakerRequestedAt||b.joined_at||'')));
  const speakers=requested.slice(0,micLimit);
  const activeIds=new Set(speakers.map(x=>x.user_id));
@@ -209,11 +209,11 @@ function updatePartyPeople(){
   item.textContent=(person.display_name||'Singer')+(person.user_id===currentUser?.id?' (You)':'')+role+stateLabel;
   box.append(item);
  });
- const online=$('#partyOnlineCount');if(online)online.textContent=people.length+' / 100 Online';
+ const online=$('#partyOnlineCount');if(online)online.textContent=people.length+' Online';
  const grid=$('#partySeatGrid');
  if(grid){
   grid.innerHTML='';
-  const visibleSeats=partyRoomMode==='solo'?1:8;
+  const visibleSeats=partyRoomMode==='solo'?1:9;
   for(let i=0;i<visibleSeats;i++){
    const person=speakers[i];
    const seat=document.createElement('div');
@@ -998,7 +998,7 @@ let partySongLoading=false;
 function renderPartyRoomMode(mode,broadcast=true){
  partyRoomMode=mode==='solo'?'solo':'multi';
  document.querySelectorAll('[data-party-mode]').forEach(button=>button.classList.toggle('active',button.dataset.partyMode===partyRoomMode));
- const hint=$('#partyModeHint');if(hint)hint.textContent=partyRoomMode==='solo'?'Solo performance mode · one singer at a time':'Sing together with up to 8 live mics';
+ const hint=$('#partyModeHint');if(hint)hint.textContent=partyRoomMode==='solo'?'Solo performance mode · one singer at a time':'Sing together with up to 9 live mics';
  const grid=$('#partySeatGrid');if(grid)grid.classList.toggle('solo-mode',partyRoomMode==='solo');
  if(broadcast&&partyChannel){
   partyChannel.send({type:'broadcast',event:'party_mode',payload:{mode:partyRoomMode,by:currentUser?.id}});
