@@ -567,3 +567,57 @@ footer{padding-bottom:88px!important;color:#aaa!important;background:#fff!import
 .party-queue-row.is-playing{outline:1px solid #ec77b7;background:#4a2a50}
 .party-queue-play{border:1px solid #81518f;border-radius:8px;background:#3d2850;color:#fff;padding:7px 9px;font-size:10px}
 .party-queue-play:disabled{opacity:.4}
+
+
+/* Classic 2020-inspired Party Room arrangement: stage first, chat central, controls at the bottom. */
+.party-room-screen{border-radius:8px!important;border:0!important;background:radial-gradient(ellipse at 50% 18%,#211b3b 0%,#090b19 62%,#070812 100%)!important;min-height:calc(100vh - 150px);box-shadow:0 14px 40px #09051280}
+.party-room-screen-header{order:1;background:linear-gradient(90deg,#15152a,#21132d);padding:12px 14px}
+.party-mode-bar{order:2;margin:0;padding:9px 12px;border-radius:0;border:0;border-bottom:1px solid #ffffff18;background:#101224;gap:6px}
+.party-mode-label{font-size:8px}
+.party-mode-switch button{padding:8px 6px}
+.party-stage-title{order:11;padding:0 13px;margin:13px 0 7px}
+.party-room-seat-grid{order:3;min-height:210px;align-content:center;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 8px;padding:20px 12px 12px;background:radial-gradient(ellipse at center,#282044 0%,#111326 72%,transparent 100%)}
+.party-seat{min-height:78px}
+.party-seat-avatar{width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 3px #ffffff0b,0 5px 16px #0007}
+.party-seat.empty .party-seat-avatar{background:#1b2037;border:1px dashed #66708f;color:#c4c8e7}
+.party-room-stage-meta{order:4;padding:5px 14px 10px;border-bottom:1px solid #ffffff18;background:#101224}
+.party-room-chat-heading{order:5;background:#111326;padding:11px 13px 7px}
+.party-room-chat-feed{order:6;max-height:none;min-height:180px;height:clamp(180px,28vh,300px);margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,#111326,#0b0e1c)!important}
+.party-chat-line{background:#25223b;border:1px solid #ffffff0a;padding:8px 10px}
+.party-room-compose{order:7;position:sticky;bottom:0;z-index:3;background:#15162a;border-top:1px solid #ffffff1c;padding:10px 11px}
+.party-room-compose input{background:#090d1c;border-color:#45435f}
+.party-room-compose button{width:42px;height:42px;flex-basis:42px}
+.party-room-footer-tools{order:8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 11px;background:#101224;border-top:1px solid #ffffff12}
+.party-room-footer-tools button{min-width:0;border-radius:22px;background:#29233e;border-color:#51466f;color:#f8eaff;font-size:10px;font-weight:800}
+.party-room-footer-tools #partyInviteBtn{background:linear-gradient(135deg,#b43e86,#704ac4);border:0}
+.party-room-screen>.party-live-people-list{order:9;padding:8px 12px 10px;background:#101224}
+.party-room-screen .party-remote-audio{order:10}
+.party-room-screen .party-live-note{order:20}
+.party-room-customize{order:19;padding:8px 12px;background:#101224}
+.party-room-screen>.party-stage-title{order:11}
+.party-room-screen>.party-song-tools{order:12}
+.party-room-screen>.party-audio-hint{order:13}
+.party-room-screen>.party-now-playing{order:14;margin:8px 12px}
+.party-room-screen>.party-song-shortcuts{order:15;padding:0 12px}
+.party-room-screen>.party-queue-heading{order:16;padding:0 12px}
+.party-room-screen>.party-song-queue{order:17;margin:0 12px 12px}
+.party-room-screen:not(.show-party-songs)>.party-song-tools,
+.party-room-screen:not(.show-party-songs)>.party-audio-hint,
+.party-room-screen:not(.show-party-songs)>.party-now-playing,
+.party-room-screen:not(.show-party-songs)>.party-song-shortcuts,
+.party-room-screen:not(.show-party-songs)>.party-queue-heading,
+.party-room-screen:not(.show-party-songs)>.party-song-queue{display:none!important}
+.party-room-screen.show-party-songs>.party-song-tools,
+.party-room-screen.show-party-songs>.party-audio-hint,
+.party-room-screen.show-party-songs>.party-now-playing,
+.party-room-screen.show-party-songs>.party-song-shortcuts,
+.party-room-screen.show-party-songs>.party-queue-heading,
+.party-room-screen.show-party-songs>.party-song-queue{margin-left:12px;margin-right:12px}
+.party-room-screen.show-party-songs>.party-song-tools{display:flex}
+.party-room-screen.show-party-songs>.party-audio-hint{display:block}
+.party-room-screen.show-party-songs>.party-now-playing{display:grid}
+.party-room-screen.show-party-songs>.party-song-shortcuts{display:flex}
+.party-room-screen.show-party-songs>.party-queue-heading{display:flex}
+.party-room-screen.show-party-songs>.party-song-queue{display:grid}
+.party-room-screen.show-party-songs>.party-stage-title{display:flex}
+@media(max-width:380px){.party-room-seat-grid{min-height:190px;gap:8px 4px;padding:14px 8px}.party-seat-avatar{width:46px;height:46px}.party-room-footer-tools{gap:5px;padding:8px}.party-room-footer-tools button{font-size:9px;padding:8px 3px}}
