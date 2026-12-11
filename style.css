@@ -11,3 +11,5 @@
 .auth-form label{display:block;margin:12px 0;font-size:.9rem}
 .auth-form label input{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:13px 14px;border-radius:12px;border:1px solid var(--line,#ddd);background:rgba(255,255,255,.06);color:inherit;font:inherit}
 .auth-form [hidden]{display:none!important}
+
+.effects-panel{margin:20px auto 0;padding:15px;border:1px solid var(--line);background:var(--panel);border-radius:16px;text-align:left}.effects-panel .tiny-note{margin:7px 0 12px;max-width:none}.effect-options{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.effect-chip{padding:10px 5px;border:1px solid var(--line);border-radius:11px;background:#292139;color:#d9cde9;font-size:11px;font-weight:700}.effect-chip.active{background:linear-gradient(110deg,#8e49eb,#d94eaa);border-color:#c58aff;color:#fff}.effect-status{font-size:10px;color:var(--muted);margin-top:10px}
