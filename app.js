@@ -60,7 +60,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}
+function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms()}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -70,6 +70,43 @@ $('#momentSearchBtn')?.addEventListener('click',()=>{$('#songSearch')?.focus();$
 $('#momentStartSing')?.addEventListener('click',()=>showTab('sing'));
 $('[data-go]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.go)));
 $('[data-feed]').forEach(btn=>btn.addEventListener('click',()=>{$('[data-feed]').forEach(x=>x.classList.toggle('active',x===btn));if(btn.dataset.feed!=='For You')toast(btn.dataset.feed+' feed will be available when community posts are connected.')}));
+
+
+async function refreshPartyRooms(){
+ const host=$('#partyRoomsList');if(!host)return;
+ if(!supabaseClient||!currentUser){host.innerHTML='<div class="empty-card"><div class="empty-icon">🔒</div><b>Sign in to use Party Rooms</b><p>Create an account or sign in, then create a room or join with a code.</p><button class="primary" id="partySignInBtn">Sign in</button></div>';$('#partySignInBtn')?.addEventListener('click',()=>openAuth('login'));return}
+ host.innerHTML='<div class="empty-card"><b>Loading rooms…</b></div>';
+ try{
+  const {data:rooms,error}=await supabaseClient.from('party_rooms').select('id,room_code,host_id,room_name,status,max_members,created_at').eq('status','open').order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  if(!rooms?.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♫</div><b>No open rooms yet</b><p>Create the first Sargam Party and invite your friends.</p></div>';return}
+  const ids=rooms.map(r=>r.id);
+  const {data:members,error:memberError}=await supabaseClient.from('party_room_members').select('room_id,user_id,member_role').in('room_id',ids);
+  if(memberError)throw memberError;
+  host.innerHTML='';
+  rooms.forEach(room=>{
+   const joined=(members||[]).some(m=>m.room_id===room.id&&m.user_id===currentUser.id);
+   const count=(members||[]).filter(m=>m.room_id===room.id).length;
+   const card=document.createElement('div');card.className='party-room-card';
+   const top=document.createElement('div');top.className='party-room-top';
+   const icon=document.createElement('div');icon.className='party-room-icon';icon.textContent='♫';
+   const info=document.createElement('div');info.className='party-room-info';
+   const title=document.createElement('b');title.textContent=room.room_name;
+   const meta=document.createElement('small');meta.textContent=(room.host_id===currentUser.id?'Your room':'Sargam singer')+' · '+count+'/'+room.max_members+' members';
+   info.append(title,meta);top.append(icon,info);
+   const code=document.createElement('div');code.className='party-room-code';code.textContent='ROOM CODE  '+room.room_code;
+   const actions=document.createElement('div');actions.className='party-room-actions';
+   const action=document.createElement('button');action.className=joined?'secondary':'primary';action.textContent=joined?'Leave room':'Join room';
+   action.addEventListener('click',async()=>{action.disabled=true;try{if(joined){const {error}=await supabaseClient.from('party_room_members').delete().eq('room_id',room.id).eq('user_id',currentUser.id);if(error)throw error;toast('You left the room.')}else{const {error}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(error)throw error;toast('You joined '+room.room_name+'.')}refreshPartyRooms()}catch(e){toast(e.message||'Could not update room membership.');action.disabled=false}});
+   actions.append(action);
+   if(room.host_id===currentUser.id){const close=document.createElement('button');close.className='text-btn';close.textContent='Close room';close.addEventListener('click',async()=>{const {error}=await supabaseClient.from('party_rooms').update({status:'closed'}).eq('id',room.id).eq('host_id',currentUser.id);if(error){toast(error.message);return}toast('Party room closed.');refreshPartyRooms()});actions.append(close)}
+   card.append(top,code,actions);host.append(card);
+  });
+ }catch(e){host.innerHTML='<div class="empty-card"><b>Could not load rooms</b><p>'+String(e.message||e)+'</p></div>'}
+}
+$('#createPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to create a party.');return}const roomName=(prompt('Enter your party room name:','Sargam Party')||'').trim().slice(0,50);if(!roomName)return;try{const {data:room,error}=await supabaseClient.from('party_rooms').insert({host_id:currentUser.id,room_name:roomName}).select('id,room_code').single();if(error)throw error;const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'host'});if(joinError)throw joinError;await refreshPartyRooms();alert('Your party is ready! Share this room code: '+room.room_code);toast('Party room created.')}catch(e){toast('Could not create party: '+(e.message||e))}});
+$('#joinPartyBtn')?.addEventListener('click',async()=>{if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to join a party.');return}const code=(prompt('Enter the 6-character room code:')||'').trim().toUpperCase();if(!code)return;try{const {data:room,error}=await supabaseClient.from('party_rooms').select('id,room_name').eq('room_code',code).eq('status','open').maybeSingle();if(error)throw error;if(!room)throw new Error('Room not found. Check the code and try again.');const {error:joinError}=await supabaseClient.from('party_room_members').insert({room_id:room.id,user_id:currentUser.id,member_role:'singer'});if(joinError&&joinError.code!=='23505')throw joinError;toast('Joined '+room.room_name+'.');refreshPartyRooms()}catch(e){toast(e.message||'Could not join room.')}});
+$('#refreshPartyBtn')?.addEventListener('click',refreshPartyRooms);
 
 function setTimer(){const sec=Math.floor((Date.now()-started)/1000);$('#timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 
