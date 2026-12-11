@@ -60,7 +60,7 @@ function renderSongs(target,filter='',category='Hot'){
   el.append(art,info,button);host.append(el);
  });
 }
-function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms()}
+function showTab(name){const aliases={home:'moment',discover:'moment',activity:'message',profile:'me'};name=aliases[name]||name;$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='party')refreshPartyRooms();if(name==='moment')refreshMomentPosts()}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('#profileBtn')?.addEventListener('click',()=>showTab('profile'));
 $('#songSearch')?.addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch')?.addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));
 $$('.music-category').forEach(btn=>btn.addEventListener('click',()=>{$$('.music-category').forEach(x=>x.classList.toggle('active',x===btn));homeCategory=btn.dataset.musicCategory;renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));
@@ -69,7 +69,69 @@ renderSongs('#homeSongs');renderSongs('#discoverSongs');
 $('#momentSearchBtn')?.addEventListener('click',()=>{$('#songSearch')?.focus();$('#songSearch')?.scrollIntoView({behavior:'smooth',block:'center'})});
 $('#momentStartSing')?.addEventListener('click',()=>showTab('sing'));
 $('[data-go]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.go)));
-$('[data-feed]').forEach(btn=>btn.addEventListener('click',()=>{$('[data-feed]').forEach(x=>x.classList.toggle('active',x===btn));if(btn.dataset.feed!=='For You')toast(btn.dataset.feed+' feed will be available when community posts are connected.')}));
+let activeMomentFeed='For You';
+async function refreshMomentPosts(){
+ const host=$('#momentPosts');if(!host)return;
+ const composer=$('#momentCaption'),publish=$('#publishMomentBtn');
+ if(!supabaseClient||!currentUser){
+  host.innerHTML='<div class="empty-card"><div class="empty-icon">✉</div><b>Sign in to see community moments</b><p>Share your singing updates and connect with other singers.</p><button class="primary" id="momentSignInBtn" type="button">Sign in</button></div>';
+  if(composer)composer.disabled=true;if(publish)publish.disabled=true;
+  $('#momentSignInBtn')?.addEventListener('click',()=>openAuth('login'));
+  return;
+ }
+ if(composer)composer.disabled=false;if(publish)publish.disabled=false;
+ if(activeMomentFeed==='Following'){
+  host.innerHTML='<div class="empty-card"><div class="empty-icon">♡</div><b>Your following feed is ready</b><p>Follow singers to see their moments here. Singer discovery and follow controls are coming next.</p></div>';return;
+ }
+ host.innerHTML='<div class="empty-card"><b>Loading moments…</b></div>';
+ try{
+  const {data:posts,error}=await supabaseClient.from('moment_posts').select('id,user_id,author_name,caption,created_at').order('created_at',{ascending:false}).limit(40);
+  if(error)throw error;
+  if(!posts?.length){host.innerHTML='<div class="empty-card"><div class="empty-icon">♫</div><b>No moments yet</b><p>Be the first singer to share a moment with the community.</p></div>';return}
+  const ids=posts.map(p=>p.id);
+  const [{data:likes,error:likesError},{data:comments,error:commentsError}]=await Promise.all([
+   supabaseClient.from('moment_post_likes').select('post_id,user_id').in('post_id',ids),
+   supabaseClient.from('moment_post_comments').select('id,post_id,user_id,author_name,body,created_at').in('post_id',ids).order('created_at',{ascending:true})
+  ]);
+  if(likesError)throw likesError;if(commentsError)throw commentsError;
+  const likeRows=likes||[],commentRows=comments||[];
+  const rows=posts.map(post=>({...post,likes:likeRows.filter(x=>x.post_id===post.id),comments:commentRows.filter(x=>x.post_id===post.id)}));
+  if(activeMomentFeed==='Popular')rows.sort((a,b)=>b.likes.length-a.likes.length||new Date(b.created_at)-new Date(a.created_at));
+  host.innerHTML='';
+  rows.forEach(post=>{
+   const card=document.createElement('article');card.className='moment-post';
+   const head=document.createElement('div');head.className='moment-post-head';
+   const avatar=document.createElement('div');avatar.className='moment-post-avatar';avatar.textContent=(post.author_name||'S').trim().charAt(0).toUpperCase();
+   const identity=document.createElement('div');identity.className='moment-post-identity';
+   const author=document.createElement('b');author.textContent=post.author_name||'Singer';
+   const date=document.createElement('small');date.textContent=new Date(post.created_at).toLocaleString();
+   identity.append(author,date);head.append(avatar,identity);
+   if(post.user_id===currentUser.id){const del=document.createElement('button');del.className='moment-delete';del.type='button';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this moment?'))return;const {error}=await supabaseClient.from('moment_posts').delete().eq('id',post.id).eq('user_id',currentUser.id);if(error)toast(error.message);else refreshMomentPosts()};head.append(del)}
+   const caption=document.createElement('p');caption.className='moment-post-caption';caption.textContent=post.caption;
+   const actions=document.createElement('div');actions.className='moment-post-actions';
+   const like=document.createElement('button');like.type='button';like.className='moment-like'+(post.likes.some(x=>x.user_id===currentUser.id)?' liked':'');like.textContent=(post.likes.some(x=>x.user_id===currentUser.id)?'♥':'♡')+' '+post.likes.length+' Likes';
+   like.onclick=async()=>{const liked=post.likes.some(x=>x.user_id===currentUser.id);const result=liked?await supabaseClient.from('moment_post_likes').delete().eq('post_id',post.id).eq('user_id',currentUser.id):await supabaseClient.from('moment_post_likes').insert({post_id:post.id,user_id:currentUser.id});if(result.error)toast(result.error.message);else refreshMomentPosts()};
+   const commentCount=document.createElement('span');commentCount.className='moment-comment-count';commentCount.textContent='💬 '+post.comments.length+' Comments';actions.append(like,commentCount);
+   const commentsBox=document.createElement('div');commentsBox.className='moment-comments';
+   post.comments.slice(-5).forEach(comment=>{const line=document.createElement('p');line.className='moment-comment';const name=document.createElement('b');name.textContent=comment.author_name+': ';line.append(name,document.createTextNode(comment.body));commentsBox.append(line)});
+   const form=document.createElement('form');form.className='moment-comment-form';
+   const input=document.createElement('input');input.maxLength=300;input.required=true;input.placeholder='Write a comment…';
+   const send=document.createElement('button');send.type='submit';send.textContent='Send';form.append(input,send);
+   form.onsubmit=async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;const authorName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer';const {error}=await supabaseClient.from('moment_post_comments').insert({post_id:post.id,user_id:currentUser.id,author_name:authorName,body});if(error){toast(error.message);send.disabled=false}else refreshMomentPosts()};
+   card.append(head,caption,actions,commentsBox,form);host.append(card);
+  });
+ }catch(error){console.error('Moment feed error',error);host.innerHTML='<div class="empty-card"><b>Could not load moments</b><p>'+String(error.message||'Please refresh and try again.')+'</p></div>'}
+}
+$('#publishMomentBtn')?.addEventListener('click',async()=>{
+ if(!currentUser){openAuth('login');return}
+ const input=$('#momentCaption'),caption=input?.value.trim();if(!caption){toast('Write something before posting.');return}
+ const button=$('#publishMomentBtn');button.disabled=true;
+ const authorName=currentUser.user_metadata?.display_name||currentUser.email?.split('@')[0]||'Singer';
+ const {error}=await supabaseClient.from('moment_posts').insert({user_id:currentUser.id,author_name:authorName,caption});
+ button.disabled=false;if(error){toast(error.message);return}input.value='';toast('Your moment was posted!');refreshMomentPosts();
+});
+$('#refreshMomentsBtn')?.addEventListener('click',refreshMomentPosts);
+$('[data-feed]').forEach(btn=>btn.addEventListener('click',()=>{$('[data-feed]').forEach(x=>x.classList.toggle('active',x===btn));activeMomentFeed=btn.dataset.feed;refreshMomentPosts()}));
 
 
 
@@ -321,7 +383,7 @@ function updateProfile(user){
  $('#drawerGuestNote').textContent=user?'Signed in as '+identifier:'Sign in to edit your account and sync your wallet.';
  $('#editDisplayName').value=user?.user_metadata?.display_name||'';
  $('#profileFollowers').textContent='0';$('#profileFollowing').textContent='0';$('#profileSongCount').textContent='…';
- if(typeof refreshSavedRecordings==='function')refreshSavedRecordings();if(typeof refreshWallet==='function')refreshWallet();refreshProfileSongStats();
+ if(typeof refreshSavedRecordings==='function')refreshSavedRecordings();if(typeof refreshWallet==='function')refreshWallet();refreshProfileSongStats();refreshMomentPosts();
 }
 async function refreshProfileSongStats(){
  const countEl=$('#profileSongCount'),preview=$('#profileSongPreview');if(!countEl)return;
