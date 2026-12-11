@@ -29,20 +29,18 @@ function applyAppLanguage(){
 }
 if(languageScreen){
  const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'null');
- if(saved?.length){languageScreen.hidden=true;$('.language-option').forEach(o=>{const on=o.dataset.language===saved[0];o.classList.toggle('selected',on);o.setAttribute('aria-pressed',String(on))})}
+ if(saved?.length){languageScreen.hidden=true;$$('.language-option').forEach(o=>{const on=o.dataset.language===saved[0];o.classList.toggle('selected',on);o.setAttribute('aria-pressed',String(on))})}
  $$('.language-option').forEach(option=>option.addEventListener('click',()=>{
-  option.classList.toggle('selected');option.setAttribute('aria-pressed',String(option.classList.contains('selected')));
+  $$('.language-option').forEach(item=>{const on=item===option;item.classList.toggle('selected',on);item.setAttribute('aria-pressed',String(on))});
  }));
  $('#languageStart').addEventListener('click',()=>{
   const chosen=$$('.language-option.selected').map(x=>x.dataset.language);
-  if(!chosen.length){toast('Please select at least one language.');return}
-  localStorage.setItem('sargamLanguages',JSON.stringify(chosen));
+  if(!chosen.length){toast('Please select a language.');return}
+  localStorage.setItem('sargamLanguages',JSON.stringify([chosen[0]]));
   languageScreen.hidden=true;applyAppLanguage();
-  if(!currentUser)openAuth('login');
  });
  applyAppLanguage();
 }
-
 let homeCategory='Hot';
 function renderSongs(target,filter='',category='Hot'){
  const host=$(target);if(!host)return;host.innerHTML='';
