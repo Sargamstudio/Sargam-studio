@@ -101,10 +101,10 @@
   </div>
   <div class="party-queue-heading"><b>🎵 Singing Queue</b><span id="partyQueueCount">0 songs</span></div>
   <div id="partySongQueue" class="party-song-queue"><div class="party-queue-empty">No songs in queue yet. Add a song to start singing!</div></div>
-  <div class="party-room-seat-grid" id="partySeatGrid" aria-label="Eight live microphone seats">
-   <div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div>
+  <div class="party-room-seat-grid" id="partySeatGrid" aria-label="Nine live microphone seats">
+   <div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div><div class="party-seat empty"><span>＋</span><small>Open mic</small></div>
   </div>
-  <div class="party-room-stage-meta"><span>🎙 Up to 8 live mics</span><span>👥 Up to 100 members</span></div>
+  <div class="party-room-stage-meta"><span>🎙 Multi Mode: up to 9 mic seats · Solo Mode: 1</span><span>👥 Room capacity: 80 members</span></div>
   <div class="party-room-customize"><label class="profile-upload-btn">🖼 Set room background<input id="partyBackgroundInput" type="file" accept="image/*" hidden></label></div>
   <div class="party-room-chat-heading"><b>Room Chat</b><span id="partyLiveStatus">Connecting…</span></div>
   <div id="partyRoomChat" class="party-room-chat party-room-chat-feed" aria-live="polite"><div class="party-chat-empty">Welcome! Say hello to everyone 👋</div></div>
@@ -114,10 +114,10 @@
    <button class="party-compose-gift" id="partyGiftBtn" type="button" aria-label="Send free gift">🎁</button>
    <button class="party-compose-send" type="submit" aria-label="Send message">➤</button>
   </form>
-  <div class="party-room-footer-tools"><button class="secondary" id="partySongListBtn" type="button" aria-expanded="false">🎵 Song List</button><button class="secondary" id="partyDuetBtn" type="button">🎤 Duet</button><button class="secondary" id="partyInviteBtn" type="button">↗ Invite</button></div>
+  <div class="party-room-footer-tools"><button class="secondary" id="partyRoomInfoBtn" type="button">ℹ Room Info</button><button class="secondary" id="partyManageBtn" type="button">⚙ Manage Room</button><button class="secondary" id="partySongListBtn" type="button" aria-expanded="false">🎵 Song List</button><button class="secondary" id="partyDuetBtn" type="button">🎤 Duet</button><button class="secondary" id="partyInviteBtn" type="button">↗ Invite</button></div>
   <div id="partyLivePeople" class="party-live-people-list" aria-label="Online members"></div>
   <div id="partyRemoteAudio" class="party-remote-audio" aria-label="Other singers audio"></div>
-  <p class="party-live-note">100 members can listen together. Up to 8 members can use live microphones; tap 🎤 to request a mic. Use headphones to reduce echo.</p>
+  <p class="party-live-note">Room limit: 80 members. Multi Mode has 9 mic seats; Solo Mode has 1. Tap 🎤 to request a mic. Use headphones to reduce echo.</p>
  </div>
 </section>
 <section class="page" id="page-sing"><div class="eyebrow">SINGING ROOM</div><h2>Make it yours.</h2><div class="record-card"><div class="record-art">♫</div><div class="record-meta"><small>NOW SELECTED</small><b id="selectedTitle">Original vocal practice</b><span id="selectedArtist">Sargam Studio demo</span></div><button class="change-btn" data-tab="discover">Change</button></div><div class="lyrics-box"><div class="eyebrow">PRACTICE LYRICS</div><p>Find your rhythm, let it flow<br>Every little note can glow<br>Your voice can tell a story<br>Sing your way to glory</p><small>Original practice lyrics · Not a commercial song</small></div><div class="record-controls"><div class="level" id="level"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="timer" id="timer">00:00</div><button class="record-btn" id="recordBtn" aria-label="Start recording"><span></span></button><div class="record-status" id="recordStatus">Tap the mic to start recording</div><div class="record-actions"><button class="secondary" id="playBtn" disabled>▶ Play recording</button><button class="secondary" id="downloadBtn" disabled>↓ Save audio</button></div>
@@ -264,5 +264,5 @@
   </div>
  </div>
 </div><div class="toast" id="toast" role="status"></div>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js?v=20261211-profile-2020-ui-22"></script><script src="app.js?v=party-classic-20261211-3"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js?v=20261211-profile-2020-ui-22"></script><script src="app.js?v=party-classic-20261211-4"></script>
 </body></html>
