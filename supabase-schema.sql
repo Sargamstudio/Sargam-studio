@@ -100,7 +100,9 @@ create table if not exists public.direct_messages (
 create index if not exists direct_messages_sender_created_idx on public.direct_messages(sender_id, created_at desc);
 create index if not exists direct_messages_recipient_created_idx on public.direct_messages(recipient_id, created_at desc);
 alter table public.direct_messages enable row level security;
-grant select, insert, update on public.direct_messages to authenticated;
+grant select, insert on public.direct_messages to authenticated;
+revoke update on public.direct_messages from authenticated;
+grant update (read_at) on public.direct_messages to authenticated;
 drop policy if exists "Users read their direct messages" on public.direct_messages;
 create policy "Users read their direct messages" on public.direct_messages
 for select to authenticated
