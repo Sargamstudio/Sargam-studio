@@ -169,3 +169,11 @@
 .moment-like{border:0;background:transparent;color:#d9cde9;font-size:11px;padding:3px 0}.moment-like.liked{color:#ff70ad}.moment-comment-count{font-size:10px;color:var(--muted)}
 .moment-comments{display:grid;gap:6px;padding:9px 0}.moment-comment{margin:0;font-size:10px;line-height:1.5;color:#d5cadd;overflow-wrap:anywhere}.moment-comment b{color:#ffb1d0}
 .moment-comment-form{display:flex;gap:7px}.moment-comment-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:#100d1c;color:white;padding:10px;font:11px 'DM Sans'}.moment-comment-form button{border:1px solid #704a89;background:#352342;color:#ffb8d8;border-radius:10px;padding:0 13px;font-size:10px;font-weight:700}
+
+/* Singer discovery and follow cards */
+.singer-discovery{margin:12px 0 22px}.singer-discovery-list{display:grid;gap:9px;margin-top:10px}
+.singer-discovery-card{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #ffffff12;border-radius:14px;background:var(--panel)}
+.singer-discovery-avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#ed589d,#7955c9);font-size:17px;font-weight:800}
+.singer-discovery-details{flex:1;min-width:0;display:grid;gap:3px}.singer-discovery-details b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.singer-discovery-details small{font-size:9px;color:var(--muted)}
+.singer-follow-btn{border:1px solid #a45bd4;background:#9a4fd0;color:#fff;border-radius:18px;padding:8px 12px;font-size:10px;font-weight:700;white-space:nowrap}
+.singer-follow-btn.following{background:transparent;border-color:#ffffff35;color:#d9cde9}
