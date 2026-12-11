@@ -29,7 +29,7 @@ function applyAppLanguage(){
 }
 if(languageScreen){
  const saved=JSON.parse(localStorage.getItem('sargamLanguages')||'null');
- if(saved?.length){languageScreen.hidden=true;$$('.language-option').forEach(o=>{const on=saved.includes(o.dataset.language);o.classList.toggle('selected',on);o.setAttribute('aria-pressed',String(on))})}
+ if(saved?.length){languageScreen.hidden=true;$('.language-option').forEach(o=>{const on=o.dataset.language===saved[0];o.classList.toggle('selected',on);o.setAttribute('aria-pressed',String(on))})}
  $$('.language-option').forEach(option=>option.addEventListener('click',()=>{
   option.classList.toggle('selected');option.setAttribute('aria-pressed',String(option.classList.contains('selected')));
  }));
