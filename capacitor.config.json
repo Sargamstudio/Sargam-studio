@@ -1,7 +1,7 @@
 {
   "appId": "com.sargamstudio.app",
   "appName": "Sargam Studio",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   },
