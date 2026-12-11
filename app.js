@@ -1029,7 +1029,7 @@ $('#partyRoomInfoBtn')?.addEventListener('click',async()=>{
   if(announcement.length<30){toast('Announcement kam se kam 30 characters ka hona chahiye.','error');return}
   const photo=(prompt('Cover photo URL (blank = keep current):',room.room_photo_url||'')||'').trim();
   const update={room_announcement:announcement};
-  if(photo){if(!/^https?:\\/\\//i.test(photo)){toast('Photo URL http/https hona chahiye.','error');return}update.room_photo_url=photo}
+  if(photo){if(!/^https?:\/\//i.test(photo)){toast('Photo URL http/https hona chahiye.','error');return}update.room_photo_url=photo}
   const {error:updateError}=await supabaseClient.from('party_rooms').update(update).eq('id',activeParty.roomId);
   if(updateError)throw updateError;
   toast('Room info updated.');
