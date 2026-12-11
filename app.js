@@ -237,6 +237,10 @@ async function openPartyLive(roomId,roomCode,roomName){
   activeParty={roomId,roomCode,roomName};
   const {data:authState,error:authStateError}=await supabaseClient.auth.getSession();if(authStateError||!authState.session?.access_token)throw new Error('Your login session expired. Sign in again to join live audio.');await supabaseClient.realtime.setAuth(authState.session.access_token);partyChannel=supabaseClient.channel('party-room:'+roomId,{config:{private:true,broadcast:{self:false},presence:{key:currentUser.id}}});
   partyChannel.on('broadcast',{event:'signal'},({payload})=>handlePartySignal(payload));
+  partyChannel.on('broadcast',{event:'party_message'},({payload})=>partyRoomNotice((payload?.name||'Singer')+': '+(payload?.message||'')));
+  partyChannel.on('broadcast',{event:'party_duet'},({payload})=>partyRoomNotice(payload?.message||'Duet invite received.','duet'));
+  partyChannel.on('broadcast',{event:'party_gift'},({payload})=>partyRoomNotice((payload?.name||'Singer')+' sent '+(payload?.gift||'🎁')+' (free room gift).','gift'));
+  partyChannel.on('broadcast',{event:'room_background'},({payload})=>{if(payload?.url)$('#partyLivePanel').style.backgroundImage='linear-gradient(#171323d9,#171323e8),url("'+payload.url+'")'});
   partyChannel.on('presence',{event:'sync'},()=>syncPartyPeers());
   partyChannel.subscribe(async(status,channelError)=>{
    if(status==='SUBSCRIBED'){
@@ -516,7 +520,7 @@ function updateProfile(user){
  const displayName=user?(user.user_metadata?.display_name||user.email?.split('@')[0]||user.phone||'Singer'):'Guest singer';
  $('#profileName').textContent=displayName;
  $('#profileHandle').textContent='@'+(user?.user_metadata?.username||user?.email?.split('@')[0]||user?.phone?.replace(/\\D/g,'').slice(-8)||'guest').toLowerCase().replace(/[^a-z0-9_]/g,'');
- $('#profileAvatar').textContent=displayName.trim().charAt(0).toUpperCase()||'♫';
+ const avatarUrl=user?.user_metadata?.avatar_url;const coverUrl=user?.user_metadata?.profile_cover_url;const avatar=$('#profileAvatar');avatar.textContent=avatarUrl?'':(displayName.trim().charAt(0).toUpperCase()||'♫');avatar.style.backgroundImage=avatarUrl?'url("'+avatarUrl+'")':'';avatar.classList.toggle('has-photo',!!avatarUrl);const cover=$('#profileCover');if(cover)cover.style.backgroundImage=coverUrl?'linear-gradient(#120d1b66,#120d1b88),url("'+coverUrl+'")':'';
  $('#profileEmail').textContent=identifier;$('#signupBtn').hidden=!!user;$('#userActions').hidden=!user;
  $('#drawerGuestNote').textContent=user?'Signed in as '+identifier:'Sign in to edit your account and sync your wallet.';
  $('#editDisplayName').value=user?.user_metadata?.display_name||'';
@@ -696,7 +700,70 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();if(!supaba
  }catch(err){$('#authDetailMessage').textContent=err.message||'Could not complete authentication. Please try again.'}finally{$('#authSubmit').disabled=false}});
 $('#resendOtp').onclick=async()=>{if(!supabaseClient)return;$('#authDetailMessage').textContent='Requesting a new OTP…';try{const phone=$('#authPhone').value.trim();const {error}=await supabaseClient.auth.signInWithOtp({phone,options:{shouldCreateUser:authMode==='register'}});if(error)throw error;$('#authDetailMessage').textContent='A new OTP was sent. Enter the latest 6-digit code.'}catch(e){$('#authDetailMessage').textContent=e.message||'Could not resend OTP.'}};
 $('#forgotPassword').onclick=async()=>{if(!supabaseClient)return;const email=$('#authEmail').value.trim();if(!email){$('#authDetailMessage').textContent='Enter your email address first.';return}$('#authDetailMessage').textContent='Sending password reset email…';try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});if(error)throw error;$('#authDetailMessage').textContent='If the email is registered, a password reset link has been sent.'}catch(e){$('#authDetailMessage').textContent=e.message||'Could not send reset email.'}};
-$('#logoutBtn').onclick=async()=>{if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){toast('Sign out failed. Please retry.');return}updateProfile(null);toast('You have signed out.')};$('#refreshProfileBtn').onclick=async()=>{if(!supabaseClient)return;const {data,error}=await supabaseClient.auth.getUser();if(error){toast('Could not refresh profile.');return}updateProfile(data.user||null);toast('Profile refreshed.')};
+$('#logoutBtn').onclick=async()=>{if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){toast('Sign out failed. Please retry.');return}updateProfile(null);toast('You have signed out.')};$('#refreshProfileBtn').onclick=async()=>{if(!supabaseClient)return;const {data,error}=await supabaseClient.auth.getUser();if(error){toast('Could not refresh profile.');return}updateProfile(data.user||null);await Promise.all([refreshSingerStats(),refreshProfileSongStats(),refreshWallet()]);toast('Profile refreshed.')};
+
+// Profile image and cover uploads. Images are resized before upload to keep mobile data usage low.
+async function uploadSargamImage(file,kind){
+ if(!currentUser||!supabaseClient){openAuth('login');return}
+ if(!file||!file.type.startsWith('image/')){toast('Please choose an image file.');return}
+ if(file.size>8*1024*1024){toast('Image must be smaller than 8 MB.');return}
+ try{
+  const image=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=reject;img.src=url});
+  const canvas=document.createElement('canvas'),max=kind==='avatar'?640:1500,scale=Math.min(1,max/Math.max(image.width,image.height));
+  canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));if(!blob)throw new Error('Image processing failed.');
+  const path=currentUser.id+'/'+kind+'-'+Date.now()+'.jpg';
+  const {error:upErr}=await supabaseClient.storage.from('profile-media').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(upErr)throw upErr;
+  const {data}=supabaseClient.storage.from('profile-media').getPublicUrl(path);
+  const key=kind==='avatar'?'avatar_url':'profile_cover_url';
+  const {data:userData,error}=await supabaseClient.auth.updateUser({data:{[key]:data.publicUrl}});
+  if(error)throw error;
+  updateProfile(userData.user||currentUser);
+  toast(kind==='avatar'?'Profile photo updated.':'Profile cover updated.');
+ }catch(e){toast('Photo upload failed: '+(e.message||'Check profile-media Storage setup.'))}
+}
+$('#profilePhotoInput')?.addEventListener('change',e=>{uploadSargamImage(e.target.files?.[0],'avatar');e.target.value=''});
+$('#profileCoverInput')?.addEventListener('change',e=>{uploadSargamImage(e.target.files?.[0],'cover');e.target.value=''});
+$('#partyBackgroundInput')?.addEventListener('change',async e=>{
+ const file=e.target.files?.[0];e.target.value='';
+ if(!file||!currentUser||!supabaseClient||!activeParty){toast('Join a live party first.');return}
+ try{
+  const path=currentUser.id+'/party-'+activeParty.roomId+'-'+Date.now()+'.jpg';
+  const {error}=await supabaseClient.storage.from('profile-media').upload(path,file,{contentType:file.type,upsert:true});if(error)throw error;
+  const {data}=supabaseClient.storage.from('profile-media').getPublicUrl(path);
+  $('#partyLivePanel').style.backgroundImage='linear-gradient(#171323d9,#171323e8),url("'+data.publicUrl+'")';
+  if(partyChannel)await partyChannel.send({type:'broadcast',event:'room_background',payload:{url:data.publicUrl}});
+  toast('Party background updated for this session.');
+ }catch(err){toast('Room photo upload failed: '+(err.message||'Check Storage setup.'))}
+});
+function partyRoomNotice(message,kind='message'){
+ const host=$('#partyRoomChat');if(!host)return;
+ const line=document.createElement('div');line.className='party-chat-line';
+ const label=document.createElement('b');label.textContent=kind==='gift'?'🎁 Gift':kind==='duet'?'🎤 Duet invite':'💬 '+(currentUser?.user_metadata?.display_name||'Singer');
+ const body=document.createElement('span');body.textContent=message;line.append(label,body);host.append(line);host.scrollTop=host.scrollHeight;
+}
+$('#partyDuetBtn')?.addEventListener('click',async()=>{
+ if(!activeParty||!partyChannel){toast('Join the live mic first.');return}
+ const name=currentUser?.user_metadata?.display_name||'Singer';
+ await partyChannel.send({type:'broadcast',event:'party_duet',payload:{name,message:name+' is inviting you to sing a duet!'}});
+ partyRoomNotice(name+' invited the room to a duet.','duet');toast('Duet invite sent to the room.');
+});
+$('#partyChatBtn')?.addEventListener('click',async()=>{
+ if(!activeParty||!partyChannel){toast('Join the live mic first.');return}
+ const message=(prompt('Write a party room message:')||'').trim().slice(0,240);if(!message)return;
+ const name=currentUser?.user_metadata?.display_name||'Singer';
+ await partyChannel.send({type:'broadcast',event:'party_message',payload:{name,message}});
+ partyRoomNotice(message); 
+});
+$('#partyGiftBtn')?.addEventListener('click',async()=>{
+ if(!activeParty||!partyChannel){toast('Join the live mic first.');return}
+ const gift=(prompt('Choose a free gift: 🌹 Rose, ❤️ Heart, ⭐ Star, 🎁 Gift','🌹')||'').trim().slice(0,12);if(!gift)return;
+ const name=currentUser?.user_metadata?.display_name||'Singer';
+ await partyChannel.send({type:'broadcast',event:'party_gift',payload:{name,gift}});
+ partyRoomNotice(name+' sent '+gift+' (free room gift).','gift');toast('Free gift sent!');
+});
+
 setAuthMethod('email');initAuth();
 // Sargam Studio is online-first: do not register an offline service worker.
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(registrations=>registrations.forEach(registration=>registration.unregister())).catch(()=>{}));
