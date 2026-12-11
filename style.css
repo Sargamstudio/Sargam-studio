@@ -299,3 +299,25 @@ button:disabled{opacity:.65;cursor:wait}
 .party-room-card{min-width:0;overflow:hidden}
 .party-room-info{min-width:0;flex:1}
 .party-room-info b,.party-room-info small{overflow-wrap:anywhere;word-break:break-word}
+
+/* StarMaker-era profile structure, recreated with original Sargam Studio branding */
+.profile-main-card.starmaker-profile-card{padding:0 0 18px;overflow:hidden;gap:7px}
+.profile-cover{height:150px;width:100%;border-radius:17px 17px 0 0;background:linear-gradient(120deg,#3c2456,#8a477c 55%,#30204c);background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.profile-avatar{width:88px;height:88px;border:4px solid #1b1729;border-radius:50%;background-size:cover;background-position:center;transform:translateY(32px);z-index:1;display:grid;place-items:center;font-size:34px}
+.profile-level-pill{position:absolute;right:14px;bottom:12px;border-radius:20px;padding:5px 10px;background:#171224d9;border:1px solid #ffffff40;font-size:10px;font-weight:800;color:#ffd6ec}
+.profile-cover-tools{width:100%;display:flex;justify-content:flex-end;gap:8px;padding:9px 12px 0}
+.profile-main-card> b{margin-top:26px;font-size:20px}
+.profile-bio{margin:2px 20px 7px;max-width:340px;color:#c0b4d1;font-size:12px;line-height:1.5;text-align:center}
+.profile-stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;border-top:1px solid #ffffff12;padding-top:12px}
+.profile-stats button{border:0;border-right:1px solid #ffffff12;background:transparent;color:inherit;display:grid;gap:4px;justify-items:center}
+.profile-stats button:last-child{border:0}.profile-stats strong{font:700 17px Outfit}.profile-stats span{font-size:10px;color:var(--muted)}
+.profile-section-tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:5px 1px 12px;margin:7px 0 14px;white-space:nowrap}
+.profile-section-tabs button{flex:0 0 auto;border:1px solid #3d304f;background:#211a30;color:#c9bdd8;border-radius:22px;padding:9px 13px;font-size:11px;font-weight:700}
+.profile-section-tabs button.active{background:linear-gradient(110deg,#8c4ce5,#d64d9e);border-color:#bd83f3;color:#fff}
+.profile-tab-panel{display:none}.profile-tab-panel.active{display:block}
+.profile-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:5px 0 20px}
+.profile-feature-grid button{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:left;padding:13px;border:1px solid #ffffff12;border-radius:14px;background:#1c172a;color:#fff}
+.profile-feature-grid button>span{grid-row:1/3;font-size:24px}.profile-feature-grid b{font-size:12px}.profile-feature-grid small{font-size:10px;color:var(--muted);margin-top:3px}
+.profile-info-card{padding:18px;border:1px solid #3a2d4b;border-radius:16px;background:linear-gradient(135deg,#211a30,#1a1627);margin:8px 0 18px}
+.profile-info-card b{font:600 16px Outfit}.profile-info-card p{font-size:12px;line-height:1.6;color:var(--muted)}.profile-info-card strong{font-size:12px;color:#ff9ac8}
+@media(max-width:380px){.profile-cover{height:132px}.profile-feature-grid button{padding:10px}.profile-section-tabs button{padding:8px 11px}}
