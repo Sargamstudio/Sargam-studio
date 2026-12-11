@@ -863,6 +863,23 @@ async function sendPartyChatMessage(message){
  }catch(error){showAppError('Party message could not be saved',error)}
 }
 $('#partyChatForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=$('#partyChatInput');const message=input?.value||'';await sendPartyChatMessage(message);if(input)input.value=''});
+$('#partySongListBtn')?.addEventListener('click',()=>{
+ const panel=$('#partyLivePanel');if(!panel)return;
+ const expanded=panel.classList.toggle('show-party-songs');
+ const button=$('#partySongListBtn');if(button){button.setAttribute('aria-expanded',String(expanded));button.textContent=expanded?'✕ Close Songs':'🎵 Song List'}
+ if(expanded)$('#partySongSearch')?.focus();
+});
+$('#partyInviteBtn')?.addEventListener('click',async()=>{
+ if(!activeParty){toast('Join a Party Room first.');return}
+ const code=activeParty.roomCode||$('#partyLiveRoomCode')?.textContent||'';
+ const message='Join my Sargam Studio Party Room! Room ID: '+code;
+ const url=location.href.split('?')[0]+'?room='+encodeURIComponent(code);
+ try{
+  if(navigator.share){await navigator.share({title:'Sargam Studio Party',text:message,url});}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(message+' '+url);toast('Room invite copied. Share it with friends.');}
+  else{prompt('Copy this room invite:',message+' '+url);}
+ }catch(error){if(error?.name!=='AbortError')showAppError('Party invite could not be shared',error)}
+});
 $('#partyChatBtn')?.addEventListener('click',async()=>{
  const message=(prompt('Write a party room message:')||'').trim();
  if(message)await sendPartyChatMessage(message);
