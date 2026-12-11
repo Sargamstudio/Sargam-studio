@@ -261,3 +261,24 @@ main{padding:0 15px}
 .starmaker-song-list .song-info small{font-size:9px}
 .starmaker-song-list .song button{background:#37213f;border-color:#7d4d87;color:#ffc4e0}
 @media(max-width:380px){.starmaker-hero{padding:18px 14px 12px}.starmaker-hero h1{font-size:27px}.hero-copy{max-width:79%}.hero-stage-art{right:0;transform:scale(.82);transform-origin:top right}.hero-bottom-line{gap:11px}.promo-tile{padding:9px;gap:7px}}
+
+/* Profile clarity, responsive photo controls and party social tools */
+.profile-main-card{height:auto!important;min-height:0!important;overflow:visible!important;box-sizing:border-box;padding:14px!important;overflow-wrap:anywhere}
+.profile-cover{width:100%;min-height:126px;display:flex;align-items:flex-end;justify-content:center;padding:12px 0 0;box-sizing:border-box;background-size:cover;background-position:center;border-radius:16px 16px 0 0;background-color:#29203e}
+.profile-avatar{width:88px;height:88px;flex:0 0 88px;display:grid;place-items:center;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;border:3px solid #f3b6da;box-shadow:0 5px 22px #0008}
+.profile-avatar.has-photo{color:transparent;font-size:0}
+.profile-cover-tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.profile-upload-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #9c69bb;border-radius:12px;background:#30213f;color:#ffe0f0;font-size:11px;font-weight:700;cursor:pointer;box-sizing:border-box}
+.profile-main-card #profileName,.profile-main-card .profile-handle,.profile-main-card .profile-email{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.profile-stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;width:100%}
+.profile-stats>div{min-width:68px;flex:1}
+.profile-main-card .full{width:100%;max-width:100%;white-space:normal}
+.user-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.user-actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.party-room-customize{margin:12px 0}
+.party-social-tools{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.party-social-tools button{flex:1 1 100px;min-height:40px;padding:9px 7px;font-size:11px;white-space:normal}
+.party-room-chat{display:grid;gap:7px;max-height:180px;overflow:auto;margin:10px 0;padding:8px;border-radius:12px;background:#100d1b}
+.party-chat-line{display:grid;gap:3px;padding:8px 10px;border-radius:9px;background:#2a2038;font-size:11px;overflow-wrap:anywhere}
+.party-chat-line b{color:#ffadd0;font-size:10px}
+@media(max-width:360px){.profile-main-card{padding:10px!important}.profile-avatar{width:76px;height:76px;flex-basis:76px}.profile-upload-btn{font-size:10px;padding:7px 9px}.party-social-tools button{flex-basis:100%;}}
