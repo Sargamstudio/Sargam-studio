@@ -36,6 +36,17 @@ jobs:
           cp index.html app.js style.css config.js manifest.webmanifest sw.js www/
       - name: Add Android platform
         run: npx cap add android
+      - name: Add microphone permissions for live singing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          permissions = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\\n'
+          if "android.permission.RECORD_AUDIO" not in s:
+              s = s.replace("    <application", permissions + "    <application", 1)
+          p.write_text(s)
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
