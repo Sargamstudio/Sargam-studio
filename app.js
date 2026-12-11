@@ -7,7 +7,30 @@ $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab
 $('#songSearch').addEventListener('input',e=>renderSongs('#homeSongs',e.target.value,homeCategory));$('#discoverSearch').addEventListener('input',e=>renderSongs('#discoverSongs',e.target.value));$('.chip').forEach(chip=>chip.addEventListener('click',()=>{$('.chip').forEach(x=>x.classList.remove('selected'));chip.classList.add('selected');homeCategory=chip.textContent.trim();renderSongs('#homeSongs',$('#songSearch').value,homeCategory)}));renderSongs('#homeSongs');renderSongs('#discoverSongs');
 function setTimer(){const sec=Math.floor((Date.now()-started)/1000);$('#timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 $('#recordBtn').onclick=async()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Recording is not supported in this browser.');const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$('#playback').src=audioUrl;$('#playback').hidden=false;$('#playBtn').disabled=false;$('#downloadBtn').disabled=false;$('#recordStatus').textContent='Recording ready. Play it or save the audio.';stream.getTracks().forEach(t=>t.stop());$('#recordBtn').classList.remove('recording');$('#level').classList.remove('live');clearInterval(tick)};recorder.start();started=Date.now();setTimer();tick=setInterval(setTimer,500);$('#recordBtn').classList.add('recording');$('#level').classList.add('live');$('#recordStatus').textContent='Recording… tap the mic to finish'}catch(e){toast(e.message==='Recording is not supported in this browser.'?e.message:'Microphone permission is needed. Allow it in browser settings and use HTTPS.')}};
-$('#playBtn').onclick=()=>$('#playback').play();$('#downloadBtn').onclick=()=>{if(!audioUrl)return;const a=document.createElement('a');a.href=audioUrl;a.download='sargam-studio-recording.webm';a.click()};
+let audioContext=null,mediaSource=null,effectNodes=[],activeEffect='normal';
+function clearEffectGraph(){if(mediaSource){mediaSource.disconnect();effectNodes.forEach(n=>{try{n.disconnect()}catch(e){}});effectNodes=[]}}
+function buildEffectGraph(){
+ const audio=$('#playback');if(!audioUrl)return;
+ const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){$('#effectStatus').textContent='Voice effects are not supported in this browser.';return}
+ try{
+  if(!audioContext){audioContext=new Ctx();mediaSource=audioContext.createMediaElementSource(audio)}
+  clearEffectGraph();
+  if(activeEffect==='normal'){mediaSource.connect(audioContext.destination)}
+  else if(activeEffect==='echo'){
+   const dry=audioContext.createGain(),delay=audioContext.createDelay(1),feedback=audioContext.createGain(),wet=audioContext.createGain();
+   delay.delayTime.value=.28;feedback.gain.value=.32;wet.gain.value=.42;
+   mediaSource.connect(dry);dry.connect(audioContext.destination);mediaSource.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(audioContext.destination);effectNodes=[dry,delay,feedback,wet];
+  }else{
+   const filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();
+   filter.type=activeEffect==='deep'?'lowshelf':'highshelf';filter.frequency.value=activeEffect==='deep'?180:2800;filter.gain.value=activeEffect==='deep'?7:6;gain.gain.value=.92;
+   mediaSource.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);effectNodes=[filter,gain];
+  }
+  $('#effectStatus').textContent=({normal:'Normal voice selected',echo:'Echo effect selected',deep:'Deep voice effect selected',bright:'Bright voice effect selected'})[activeEffect];
+ }catch(e){$('#effectStatus').textContent='Could not apply this effect on this device.'}
+}
+$('.effect-chip').forEach(btn=>btn.addEventListener('click',async()=>{activeEffect=btn.dataset.effect;$('.effect-chip').forEach(x=>x.classList.toggle('active',x===btn));if(audioUrl){buildEffectGraph();if(audioContext?.state==='suspended')await audioContext.resume()}else{$('#effectStatus').textContent='Effect selected. Record a voice, then press Play to hear it.'}}));
+$('#playBtn').onclick=async()=>{if(!audioUrl)return;buildEffectGraph();if(audioContext?.state==='suspended')await audioContext.resume();$('#playback').play()};
+$('#downloadBtn').onclick=()=>{if(!audioUrl)return;const a=document.createElement('a');a.href=audioUrl;a.download='sargam-studio-recording.webm';a.click()};
 function authConfigured(){return !!(window.SARGAM_CONFIG?.supabaseUrl&&window.SARGAM_CONFIG?.supabaseAnonKey&&window.supabase?.createClient)}
 function openAuth(mode='login'){$('#authBackdrop').classList.add('open');setAuthMode(mode);$('#authMessage').textContent='';$('#authEmail').focus()}
 function closeAuth(){$('#authBackdrop').classList.remove('open')}
