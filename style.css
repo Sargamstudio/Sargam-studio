@@ -514,3 +514,20 @@ footer{padding-bottom:88px!important;color:#aaa!important;background:#fff!import
 .wallet-card{background:linear-gradient(110deg,#ef5a8c,#f49ab8)!important}
 @media(min-width:600px){body{padding:0!important}.app-shell{border:0!important;border-radius:0!important;min-height:100vh!important}}
 @media(max-width:380px){main{padding:0 11px!important}.moment-top{margin-left:-11px!important;margin-right:-11px!important;padding-left:12px!important;padding-right:12px!important}.home-promo-grid{gap:6px!important}.promo-tile{padding:8px 6px!important}}
+
+/* Real activity notifications */
+.message-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.message-title-row h2{margin-top:5px}
+.message-title-row #notificationsRefreshBtn{white-space:nowrap;font-size:11px;padding:9px 11px}
+.notifications-panel{margin:10px 0 18px;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.notifications-heading b{font-size:14px}.notifications-heading small{font-size:10px;color:var(--muted)}
+.notifications-list{display:grid;gap:7px}
+.notification-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);text-align:left}
+.notification-row.unread{background:color-mix(in srgb,#ed477e 7%,var(--bg));border-color:color-mix(in srgb,#ed477e 28%,var(--line))}
+.notification-icon{width:35px;height:35px;display:grid;place-items:center;flex:0 0 35px;border-radius:50%;background:#ed477e18;color:#df4779;font-size:17px}
+.notification-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px;min-width:0;font-size:12px;line-height:1.45}
+.notification-copy b{font-weight:800}.notification-copy small{display:block;flex-basis:100%;font-size:9px;color:var(--muted);margin-top:3px}
+.notification-dot{width:7px;height:7px;border-radius:50%;background:#ed477e;margin-left:auto;flex:0 0 7px}
+.message-unread-badge{position:absolute;top:2px;right:8px;min-width:15px;height:15px;padding:0 3px;border-radius:10px;background:#ed477e;color:#fff;font:700 9px/15px Arial;text-align:center;font-style:normal}
+.tab{position:relative}
