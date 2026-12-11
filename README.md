@@ -15,7 +15,7 @@ The GitHub Pages deployment workflow completed successfully on 11 December 2026.
 - Demo song catalogue; these are placeholders, not licensed karaoke tracks.
 - Browser microphone recording, playback and local audio download (microphone access requires HTTPS and user permission).
 - Supabase email/password authentication UI, session handling and account screens.
-- Supabase-backed singer discovery, follow relationships and Moment posts/interactions where the database schema and policies are installed.
+- Supabase-backed singer discovery, follow relationships and Moment posts/interactions where the database schema and policies are installed.\n- Private one-to-one messages with recipient/sender-only Row Level Security and live message updates.
 - Private cloud recording upload/playback flow, subject to the Supabase Storage bucket and policies being configured.
 - Capacitor Android wrapper and an Android APK build workflow.
 - PWA manifest/service-worker files for supported browsers. The product is intended to be used online; offline functionality is not a project requirement.
