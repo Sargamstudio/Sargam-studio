@@ -191,3 +191,21 @@
 .message-bubble.mine{align-self:flex-end;background:linear-gradient(120deg,#733c83,#59419a)}.message-bubble time{display:block;font-size:9px;opacity:.7;margin-top:5px;text-align:right}
 .message-send-form{display:flex;gap:8px;align-items:flex-end;padding:12px;border-top:1px solid var(--line)}.message-send-form textarea{flex:1;min-width:0;resize:vertical;max-height:110px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--text);font:inherit}.message-send-form button{min-height:42px}
 @media(max-width:380px){.message-send-form{gap:6px;padding:9px}.message-send-form button{padding:10px}}
+
+
+/* Account deletion and admin moderation */
+.delete-warning{padding:12px;border:1px solid #a84461;border-radius:12px;background:#391b2a;color:#ffd8e2;font-size:12px;line-height:1.6}
+.danger-button{background:linear-gradient(120deg,#a52f4d,#7d233f)!important;border:1px solid #e36b89!important}
+.admin-entry,.admin-panel{margin:18px 0;padding:14px;border:1px solid #704d8a;border-radius:17px;background:linear-gradient(145deg,#261b37,#171323)}
+.admin-entry[hidden],.admin-panel[hidden]{display:none!important}
+.admin-reports-list{display:grid;gap:11px;margin-top:12px}
+.admin-report-card{padding:13px;border:1px solid #ffffff18;border-radius:14px;background:#151120;display:grid;gap:9px}
+.admin-report-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.admin-report-head b{font-size:13px}
+.admin-report-status{padding:5px 8px;border-radius:20px;background:#3d2a4e;color:#e9c9ff;font-size:10px;text-transform:uppercase}
+.admin-report-card>small{color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+.admin-report-card p{margin:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.admin-report-card blockquote{margin:0;padding:10px;border-left:3px solid #b477ff;background:#211a2d;color:#e8d9f3;font-size:11px;line-height:1.5}
+.admin-report-actions{display:flex;flex-wrap:wrap;gap:7px}
+.admin-action{border:1px solid #76528f;border-radius:9px;background:#352342;color:#f5d8ff;padding:8px 10px;font-size:10px;font-weight:700}
+.admin-action:disabled{opacity:.5}
