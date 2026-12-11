@@ -27,6 +27,11 @@ if (duplicates.length || missingRoutes.length || missingIds.length || missingDra
   console.error(JSON.stringify({ duplicates, missingRoutes, missingIds, missingDrawerPanels, collectionSelectorMisuse }, null, 2));
   process.exit(1);
 }
+const languageFunction = app.slice(app.indexOf('function applyAppLanguage'), app.indexOf("if(languageScreen)"));
+if (!languageFunction.includes("const nav=$('.tab')")) {
+  console.error('Language application must use a collection selector for navigation tabs.');
+  process.exit(1);
+}
 if (!app.includes("document.getElementById('page-'+name)")) {
   console.error('Navigation must validate the destination page before switching.');
   process.exit(1);
