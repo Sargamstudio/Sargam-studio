@@ -45,7 +45,13 @@
   <div class="creator-card"><div class="creator-avatar creator-two">🎵</div><b>Music Lovers</b><small>Share the vibe</small></div>
   <div class="creator-card"><div class="creator-avatar creator-three">🎧</div><b>Daily Singers</b><small>Find your sound</small></div>
  </div>
- <div class="moment-community-note"><span>✦</span><div><b>Your music community is growing</b><small>Real creator posts and follows will appear here as social features are connected.</small></div></div>
+ <section class="moment-composer">
+  <div class="moment-composer-title"><b>Share a Moment</b><small>Tell the community what you're singing.</small></div>
+  <textarea id="momentCaption" maxlength="500" rows="3" placeholder="Write something about your music..."></textarea>
+  <div class="moment-composer-bottom"><small>Up to 500 characters</small><button class="primary" id="publishMomentBtn" type="button">Post Moment</button></div>
+ </section>
+ <div class="section-head spaced moment-section-head"><div><div class="eyebrow">SARGAM COMMUNITY</div><h2>Moments</h2></div><button class="text-btn" id="refreshMomentsBtn" type="button">↻ Refresh</button></div>
+ <div id="momentPosts" class="moment-posts"><div class="empty-card"><b>Sign in to see community moments</b><p>Share songs, meet singers and support each other.</p></div></div>
 </section><section class="page" id="page-party">
  <div class="eyebrow">SARGAM COMMUNITY</div><h2>Party Rooms</h2>
  <p class="muted">Join singers, listen together and enjoy group singing.</p>
