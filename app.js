@@ -249,7 +249,7 @@ async function handlePartySignal(payload){
 }
 async function openPartyLive(roomId,roomCode,roomName,hostId=null){
  if(!supabaseClient||!currentUser){openAuth('login');toast('Sign in first to use live mic.');return}
- if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){toast('Live microphone is not supported in this browser.');return}
+ if(!window.RTCPeerConnection){toast('Live party audio is not supported in this browser.');return}
  if(activeParty?.roomId===roomId)return;
  if(activeParty)await leavePartyLive();
  try{
