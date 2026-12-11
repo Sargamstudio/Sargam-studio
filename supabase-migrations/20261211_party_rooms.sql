@@ -18,7 +18,7 @@ alter table public.party_rooms enable row level security;
 alter table public.party_room_members enable row level security;
 grant select,insert,update on public.party_rooms to authenticated;
 grant select,insert,delete on public.party_room_members to authenticated;
-create policy "party rooms visible to signed-in users" on public.party_rooms for select to authenticated using(status='open' or host_id=(select auth.uid()) or exists(select 1 from public.party_room_members m where m.room_id=party_rooms.id and m.user_id=(select auth.uid())));
+create policy "party rooms visible to signed-in users" on public.party_rooms for select to authenticated using(status='open' or host_id=(select auth.uid()));
 create policy "users create own party rooms" on public.party_rooms for insert to authenticated with check(host_id=(select auth.uid()));
 create policy "hosts update own party rooms" on public.party_rooms for update to authenticated using(host_id=(select auth.uid())) with check(host_id=(select auth.uid()));
 create policy "members visible to room participants" on public.party_room_members for select to authenticated using(exists(select 1 from public.party_rooms r where r.id=party_room_members.room_id and (r.status='open' or r.host_id=(select auth.uid()))));
