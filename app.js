@@ -8,12 +8,12 @@ const languageScreen=$('#languageScreen');
 if(languageScreen){
  const savedLanguages=JSON.parse(localStorage.getItem('sargamLanguages')||'null');
  if(savedLanguages?.length) languageScreen.hidden=true;
- $('.language-option').forEach(option=>option.addEventListener('click',()=>{
+ $( '.language-option' ).forEach(option=>option.addEventListener('click',()=>{
   option.classList.toggle('selected');
   option.setAttribute('aria-pressed',option.classList.contains('selected')?'true':'false');
  }));
  $('#languageStart').addEventListener('click',()=>{
-  const chosen=$('.language-option.selected').map(x=>x.dataset.language);
+  const chosen=$( '.language-option.selected' ).map(x=>x.dataset.language);
   if(!chosen.length){toast('Please select at least one language.');return}
   localStorage.setItem('sargamLanguages',JSON.stringify(chosen));
   languageScreen.hidden=true;
