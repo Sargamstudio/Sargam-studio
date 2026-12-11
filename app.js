@@ -798,7 +798,7 @@ $('#partyGiftBtn')?.addEventListener('click',async()=>{
 /* Profile section navigation and profile metadata */
 function setProfileSection(name){
  const allowed=['overview','moments','songs','followers','following','gifts','rank','covers','duets','albums','drafts'];
- const key=allowed.includes(name)?name:'overview';
+ const key=allowed.includes(name)?name:'songs';
  document.querySelectorAll('[data-profile-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.profilePanel===key));
  document.querySelectorAll('#profileSectionTabs [data-profile-tab]').forEach(button=>button.classList.toggle('active',button.dataset.profileTab===key));
  if(key==='songs'&&typeof refreshProfileSongStats==='function')refreshProfileSongStats();
