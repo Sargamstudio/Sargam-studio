@@ -1,4 +1,22 @@
-const songs=[{title:'Original vocal practice',artist:'Sargam Studio demo',tag:'Practice'},{title:'Morning Raag',artist:'Sargam Studio instrumental demo',tag:'Classical'},{title:'Acoustic Feel',artist:'Sargam Studio instrumental demo',tag:'Indie'},{title:'Easy Melody',artist:'Sargam Studio instrumental demo',tag:'Hindi'},{title:'Sunrise Harmony',artist:'Sargam Studio original demo',tag:'English'}];
+
+/* First-launch language selection */
+const languageScreen=$('#languageScreen');
+if(languageScreen){
+ const savedLanguages=JSON.parse(localStorage.getItem('sargamLanguages')||'null');
+ if(savedLanguages?.length) languageScreen.hidden=true;
+ $('.language-option').forEach(option=>option.addEventListener('click',()=>{
+  option.classList.toggle('selected');
+  option.setAttribute('aria-pressed',option.classList.contains('selected')?'true':'false');
+ }));
+ $('#languageStart').addEventListener('click',()=>{
+  const chosen=$('.language-option.selected').map(x=>x.dataset.language);
+  if(!chosen.length){toast('Please select at least one language.');return}
+  localStorage.setItem('sargamLanguages',JSON.stringify(chosen));
+  languageScreen.hidden=true;
+  toast('Your languages are saved!');
+ });
+}
+\nconst songs=[{title:'Original vocal practice',artist:'Sargam Studio demo',tag:'Practice'},{title:'Morning Raag',artist:'Sargam Studio instrumental demo',tag:'Classical'},{title:'Acoustic Feel',artist:'Sargam Studio instrumental demo',tag:'Indie'},{title:'Easy Melody',artist:'Sargam Studio instrumental demo',tag:'Hindi'},{title:'Sunrise Harmony',artist:'Sargam Studio original demo',tag:'English'}];
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];let selected=songs[0],recorder=null,chunks=[],audioUrl=null,latestRecordingBlob=null,started=0,tick=null,authMode='login',authMethod='email',supabaseClient=null,currentUser=null,otpPending=false;
 const authRedirectUrl=()=>'https://sargamstudio.github.io/Sargam-studio/';
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
