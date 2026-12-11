@@ -135,3 +135,12 @@
 .moment-community-note>span{font-size:22px;color:#ff83b8}
 .moment-community-note b,.moment-community-note small{display:block}.moment-community-note b{font-size:11px}.moment-community-note small{font-size:9px;line-height:1.5;color:var(--muted);margin-top:3px}
 @media(max-width:360px){.moment-quick{padding:10px 7px}.moment-quick small{font-size:8px}.moment-welcome-card h2{font-size:21px}}
+
+.party-room-help{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 18px;padding:12px;border-radius:12px;background:#211a30}
+.party-rooms-list{display:grid;gap:12px;margin-bottom:24px}
+.party-room-card{padding:14px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(145deg,#211a30,#181525)}
+.party-room-top{display:flex;align-items:center;gap:11px}
+.party-room-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#7649a4,#d65391);font-size:22px}
+.party-room-info{min-width:0;display:grid;gap:4px}.party-room-info b{font-size:14px}.party-room-info small{font-size:10px;color:var(--muted)}
+.party-room-code{margin:12px 0;padding:9px 11px;border-radius:9px;background:#100d1b;color:#ff9bc5;font-size:11px;letter-spacing:1.4px;font-weight:800}
+.party-room-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.party-room-actions button{font-size:11px}
