@@ -386,14 +386,75 @@ function openDrawer(){ $('#drawerBackdrop').hidden=false;$('#menuBtn').setAttrib
 function closeDrawer(){ $('#drawerBackdrop').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false') }
 $('#menuBtn').onclick=openDrawer;$('#drawerClose').onclick=closeDrawer;
 $('#drawerBackdrop').addEventListener('click',e=>{if(e.target===$('#drawerBackdrop'))closeDrawer()});
-function showDrawerPanel(name){['Profile','Password','Email','Recharge'].forEach(x=>$('#drawer'+x).hidden=x.toLowerCase()!==name);if(name==='Recharge')loadCoinHistory()}
+function showDrawerPanel(name){['Profile','Password','Email','Recharge','Delete'].forEach(x=>$('#drawer'+x).hidden=x.toLowerCase()!==name);if(name==='Recharge')loadCoinHistory();if(name==='Delete'){$('#deleteAccountConfirm').value='';$('#deleteAccountBtn').disabled=true}}
 $$('[data-drawer-action]').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.drawerAction;if(!currentUser){toast('Please sign in first.');openAuth('login');return}showDrawerPanel(name);if(name==='Profile')$('#editDisplayName').focus()}));
 async function refreshWallet(){if(!supabaseClient||!currentUser){$('#coinBalance').textContent='0';return}try{const {data,error}=await supabaseClient.from('wallets').select('coin_balance').eq('user_id',currentUser.id).maybeSingle();if(error)throw error;$('#coinBalance').textContent=Number(data?.coin_balance||0).toLocaleString('en-IN')}catch(e){$('#coinBalance').textContent='—';console.warn('Wallet load failed',e)}}
 async function loadCoinHistory(){if(!supabaseClient||!currentUser){$('#coinHistory').innerHTML='<p class="tiny-note">Sign in to view your coin history.</p>';return}try{const {data,error}=await supabaseClient.from('coin_transactions').select('id,amount_paise,coins,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10);if(error)throw error;const host=$('#coinHistory');host.innerHTML='';if(!data?.length){host.innerHTML='<p class="tiny-note">No recharge history yet.</p>';return}data.forEach(item=>{const row=document.createElement('div');row.className='coin-history-row';const left=document.createElement('span');left.textContent='₹'+(item.amount_paise/100).toFixed(0)+' · '+item.coins+' coins';const right=document.createElement('small');right.textContent=item.status+' · '+new Date(item.created_at).toLocaleDateString();row.append(left,right);host.append(row)})}catch(e){$('#coinHistory').textContent='Could not load history: '+e.message}}
 $('#saveDisplayName').onclick=async()=>{if(!currentUser||!supabaseClient){toast('Please sign in first.');return}const display_name=$('#editDisplayName').value.trim();if(display_name.length<2||display_name.length>60){toast('Name must be 2 to 60 characters.');return}const {data,error}=await supabaseClient.auth.updateUser({data:{display_name}});if(error){toast('Name update failed: '+error.message);return}updateProfile(data.user);const {error:profileError}=await supabaseClient.from('singer_profiles').upsert({user_id:currentUser.id,display_name},{onConflict:'user_id'});if(profileError){toast('Account name saved, but singer profile sync failed: '+profileError.message);return}toast('Profile name updated.')};
 $('#saveAccountPassword').onclick=async()=>{if(!currentUser||!supabaseClient){toast('Please sign in first.');return}const password=$('#newAccountPassword').value;if(password.length<8){toast('Password must be at least 8 characters.');return}const {error}=await supabaseClient.auth.updateUser({password});if(error){toast('Password update failed: '+error.message);return}$('#newAccountPassword').value='';toast('Password updated successfully.')};
 $('#saveAccountEmail').onclick=async()=>{if(!currentUser||!supabaseClient){toast('Please sign in first.');return}const email=$('#newAccountEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Enter a valid email address.');return}const {error}=await supabaseClient.auth.updateUser({email});if(error){toast('Email update failed: '+error.message);return}toast('Confirmation link sent. Confirm the new email to finish changing it.')};
-$$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>{const rupees=Number(btn.dataset.recharge);$('#paymentNote').textContent='₹'+rupees+' = '+rupees+' coins. Payment gateway is not connected yet, so no money has been charged and no coins were added.';toast('Recharge will be enabled after secure payment setup.')}));
+
+$('#deleteAccountConfirm')?.addEventListener('input',e=>{$('#deleteAccountBtn').disabled=e.target.value!=='DELETE MY ACCOUNT'});
+$('#deleteAccountBtn')?.addEventListener('click',async()=>{
+ if(!currentUser||!supabaseClient){toast('Please sign in first.');return}
+ if($('#deleteAccountConfirm').value!=='DELETE MY ACCOUNT'){toast('Type the confirmation phrase exactly.');return}
+ if(!confirm('Final warning: permanently delete your account and all cloud data? This cannot be undone.'))return;
+ const button=$('#deleteAccountBtn');button.disabled=true;button.textContent='Deleting account…';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('sargam-account-admin',{body:{action:'delete_account',confirmation:'DELETE MY ACCOUNT'}});
+  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Account deletion did not complete.');
+  await supabaseClient.auth.signOut({scope:'local'});closeDrawer();updateProfile(null);toast('Your Sargam Studio account and cloud files were deleted.');
+ }catch(e){toast('Account was not deleted: '+(e.message||'Please retry.'));button.disabled=false;button.textContent='Delete my account permanently'}
+});
+async function callAdminFunction(body){
+ const {data,error}=await supabaseClient.functions.invoke('sargam-account-admin',{body});
+ if(error)throw error;if(data?.error)throw new Error(data.error);return data;
+}
+async function checkAdminAccess(){
+ const entry=$('#adminEntry');if(!entry)return;
+ if(!currentUser||!supabaseClient){entry.hidden=true;$('#adminPanel').hidden=true;return}
+ try{const data=await callAdminFunction({action:'list_reports'});entry.hidden=data.role!=='admin'&&data.role!=='moderator';}
+ catch(e){entry.hidden=true;$('#adminPanel').hidden=true;}
+}
+function makeAdminActionButton(label,decision,reportId){
+ const button=document.createElement('button');button.type='button';button.className='admin-action';button.textContent=label;
+ button.addEventListener('click',async()=>{if(!confirm('Confirm moderation action: '+label+'?'))return;button.disabled=true;try{await callAdminFunction({action:'moderate_report',report_id:reportId,decision});toast('Moderation action saved.');await refreshAdminReports()}catch(e){toast('Action failed: '+(e.message||'Please retry.'));button.disabled=false}});
+ return button;
+}
+async function refreshAdminReports(){
+ const host=$('#adminReportsList');if(!host)return;
+ if(!currentUser||!supabaseClient){host.textContent='Please sign in with an approved moderator account.';return}
+ host.textContent='Loading reports…';$('#refreshAdminReports').disabled=true;
+ try{
+  const data=await callAdminFunction({action:'list_reports'});$('#adminEntry').hidden=false;$('#adminPanelNotice').textContent=data.reports.length+' report(s) · Access: '+data.role;
+  host.innerHTML='';
+  if(!data.reports.length){host.innerHTML='<div class="empty-card">No reports to review. Great!</div>';return}
+  data.reports.forEach(report=>{
+   const card=document.createElement('article');card.className='admin-report-card';
+   const head=document.createElement('div');head.className='admin-report-head';
+   const title=document.createElement('b');title.textContent='Report · '+report.reason;
+   const status=document.createElement('span');status.className='admin-report-status';status.textContent=report.status;
+   head.append(title,status);
+   const meta=document.createElement('small');meta.textContent='Created '+new Date(report.created_at).toLocaleString()+' · Report ID '+report.id;
+   const detail=document.createElement('p');detail.textContent=report.details||'No additional details supplied.';
+   const target=document.createElement('small');target.textContent='Reported account: '+report.reported_user_id;
+   card.append(head,meta,detail,target);
+   if(report.post){const post=document.createElement('blockquote');post.textContent='Moment by '+(report.post.author_name||'Singer')+': '+(report.post.caption||'');card.append(post)}
+   if(report.status==='pending'||report.status==='reviewed'){
+    const actions=document.createElement('div');actions.className='admin-report-actions';
+    actions.append(makeAdminActionButton('Mark reviewed','reviewed',report.id),makeAdminActionButton('Dismiss','dismissed',report.id));
+    if(report.post)actions.append(makeAdminActionButton('Delete Moment','delete_moment',report.id));
+    else actions.append(makeAdminActionButton('Mark actioned','actioned',report.id));
+    card.append(actions);
+   }
+   host.append(card);
+  });
+ }catch(e){host.textContent='Admin access unavailable: '+(e.message||'Please retry.');}
+ finally{$('#refreshAdminReports').disabled=false}
+}
+$('#openAdminPanel')?.addEventListener('click',()=>{$('#adminPanel').hidden=false;refreshAdminReports();$('#adminPanel').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#refreshAdminReports')?.addEventListener('click',refreshAdminReports);
+$('[data-recharge]').forEach(btn=>btn.addEventListener('click',()=>{const rupees=Number(btn.dataset.recharge);$('#paymentNote').textContent='₹'+rupees+' = '+rupees+' coins. Payment gateway is not connected yet, so no money has been charged and no coins were added.';toast('Recharge will be enabled after secure payment setup.')}));
 
 function authConfigured(){return !!(window.SARGAM_CONFIG?.supabaseUrl&&window.SARGAM_CONFIG?.supabaseAnonKey&&window.supabase?.createClient)}
 function openAuth(mode='login'){$('#authBackdrop').classList.add('open');$('#authChoiceActions').hidden=false;$('#authDetail').hidden=true;$('#authTitle').textContent='Enjoy all features after log in.';applyAppLanguage();$('#authDetailMessage').textContent='';if(mode!=='login')showAuthDetails(mode)}
@@ -413,7 +474,7 @@ function updateProfile(user){
  $('#drawerGuestNote').textContent=user?'Signed in as '+identifier:'Sign in to edit your account and sync your wallet.';
  $('#editDisplayName').value=user?.user_metadata?.display_name||'';
  $('#profileFollowers').textContent='0';$('#profileFollowing').textContent='0';$('#profileSongCount').textContent='…';
- if(typeof refreshSavedRecordings==='function')refreshSavedRecordings();if(typeof refreshWallet==='function')refreshWallet();refreshProfileSongStats();refreshMomentPosts();refreshSingerStats();refreshSingerDiscovery();
+ if(typeof refreshSavedRecordings==='function')refreshSavedRecordings();if(typeof refreshWallet==='function')refreshWallet();refreshProfileSongStats();refreshMomentPosts();refreshSingerStats();refreshSingerDiscovery();checkAdminAccess();
 }
 async function refreshSingerStats(){
  if(!currentUser||!supabaseClient){$('#profileFollowers').textContent='0';$('#profileFollowing').textContent='0';return}
