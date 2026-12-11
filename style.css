@@ -531,3 +531,27 @@ footer{padding-bottom:88px!important;color:#aaa!important;background:#fff!import
 .notification-dot{width:7px;height:7px;border-radius:50%;background:#ed477e;margin-left:auto;flex:0 0 7px}
 .message-unread-badge{position:absolute;top:2px;right:8px;min-width:15px;height:15px;padding:0 3px;border-radius:10px;background:#ed477e;color:#fff;font:700 9px/15px Arial;text-align:center;font-style:normal}
 .tab{position:relative}
+
+/* Classic karaoke party room singing controls */
+.party-mode-bar{margin:14px 0;padding:13px;border:1px solid #644477;border-radius:14px;background:linear-gradient(130deg,#322044,#21182f);display:grid;gap:8px}
+.party-mode-label{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#f6a6d0}
+.party-mode-switch{display:flex;gap:8px}
+.party-mode-switch button{flex:1;border:1px solid #75538d;border-radius:10px;padding:10px 7px;background:#171222;color:#e9d9f5;font-weight:800;font-size:12px}
+.party-mode-switch button.active{background:linear-gradient(110deg,#e84f9a,#8e55d8);border-color:transparent;color:#fff;box-shadow:0 5px 18px #b94b9b55}
+#partyModeHint{font-size:10px;color:#c7b5d7}
+.party-stage-title,.party-queue-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 9px;color:#fff}
+.party-stage-title b,.party-queue-heading b{font-size:13px}.party-stage-title span,.party-queue-heading span{font-size:9px;color:#c3b0d2}
+.party-song-tools{display:flex;gap:8px}
+.party-song-tools input{min-width:0;flex:1;padding:11px 12px;border:1px solid #684a7c;border-radius:10px;background:#120e1d;color:#fff;font-size:12px}
+.party-song-tools button{white-space:nowrap;font-size:10px;padding:0 12px}
+.party-song-shortcuts{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.party-song-shortcuts button{border:1px solid #604473;border-radius:20px;padding:7px 10px;background:#2a1d38;color:#f1dffb;font-size:10px}
+.party-song-queue{display:grid;gap:7px;padding:9px;border:1px solid #493459;border-radius:12px;background:#171222;min-height:48px}
+.party-queue-empty{padding:9px;text-align:center;color:#b6a6c4;font-size:10px}
+.party-queue-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;background:#30223e}
+.party-queue-number{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#563b6e;color:#ffd6ec;font-weight:900;font-size:11px}
+.party-queue-details{flex:1;min-width:0}.party-queue-details b,.party-queue-details small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.party-queue-details b{font-size:11px;color:#fff}.party-queue-details small{font-size:9px;color:#c0afce;margin-top:3px}
+.party-queue-remove{border:0;background:transparent;color:#ff9bbd;font-size:20px;padding:2px 8px}
+.party-seat-grid.solo-mode .party-seat:not(:first-child){opacity:.45}
+@media(max-width:420px){.party-song-tools button{padding:0 8px;font-size:9px}.party-mode-switch button{font-size:10px}}
