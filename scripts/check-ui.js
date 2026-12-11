@@ -42,10 +42,8 @@ if (!app.includes("document.getElementById('page-'+name)")) {
   console.error('Navigation must validate the destination page before switching.');
   process.exit(1);
 }
-const choiceStart = html.indexOf('id="authChoiceActions"');
-const consentPosition = html.indexOf('id="termsAgree"');
-const detailPosition = html.indexOf('id="authDetail"');
-if (!(choiceStart >= 0 && consentPosition > choiceStart && consentPosition < detailPosition && !html.slice(choiceStart, detailPosition).includes('id="termsAgree"'))) {
+const consentVisibleAcrossAuth = /id="authChoiceActions">[\\s\\S]*?<\\/div>\\s*<label class="terms-choice">[\\s\\S]*?id="termsAgree"[\\s\\S]*?<\\/label>\\s*<div class="auth-detail"/.test(html);
+if (!consentVisibleAcrossAuth) {
   console.error('Terms consent must remain visible for both social and email/phone auth screens.');
   process.exit(1);
 }
